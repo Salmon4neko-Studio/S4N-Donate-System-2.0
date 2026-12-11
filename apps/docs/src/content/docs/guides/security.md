@@ -36,6 +36,8 @@ description: 主金鑰、密文設定、營運者工作階段、疊層權杖與�
 
 提示音只接受 mp3、ogg、wav，上限 2 MB。伺服器同時看 MIME 與檔頭，不信任副檔名。存檔名是隨機的，讀取時只打開設定裡那個檔名，而且路徑必須留在音效目錄裡。疊層用權杖讀檔，不使用登入 Cookie。沒有語音合成。
 
+贊助頁圖片只接受 PNG、JPEG、WebP。橫幅與背景最大 5 MB，頭像最大 2 MB。SVG 與 GIF 會被拒絕。伺服器核對檔頭，類型不一致也不收，並丟掉文字中繼資料與圖片結尾之後的位元組。存檔名是隨機的。讀取時再驗一次檔頭，回應帶正確的 `Content-Type`、`X-Content-Type-Options: nosniff`，以及因為檔名不會重複使用而可以長期快取的 `Cache-Control`。上傳與刪除要有營運者工作階段，並通過來源允許清單。公開頁的簡介以文字顯示，不當成 HTML。社群網址只接受 `https`。
+
 ## 權限
 
 第一階段只有核心允許清單上的官方外掛能使用 `payments.provider`、`secrets`、`network`。清單是明確的 id，不是看到 `official.` 前綴就放行。`events.emit` 也不能發送 `s4n.donation.created`、`succeeded`、`failed` 或 `s4n.donation.test`。

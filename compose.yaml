@@ -36,6 +36,8 @@ services:
       PORT: "8787"
     ports:
       - "8787:8787"
+    volumes:
+      - s4n_donate_assets:/data/donate-assets
     depends_on:
       postgres:
         condition: service_healthy
@@ -81,3 +83,4 @@ services:
 
 volumes:
   s4n_postgres:
+  s4n_donate_assets:

@@ -40,6 +40,7 @@ export default defineConfig({
             { label: "簡介", slug: "index" },
             { label: "本機開發", slug: "guides/local-dev" },
             { label: "登入、外掛與疊層", slug: "guides/operator" },
+            { label: "贊助頁客製化", slug: "guides/donate-page" },
             { label: "外掛市集", slug: "guides/marketplace" },
             { label: "事件紀錄", slug: "guides/events" },
             { label: "綠界與歐付寶", slug: "guides/payments" },

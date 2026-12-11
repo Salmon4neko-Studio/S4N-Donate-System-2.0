@@ -13,7 +13,7 @@ const beforePlugins = [
 
 const afterPlugins = [
   { to: "/overlay", label: "疊層", end: false, icon: "display" },
-  { to: "/donate", label: "贊助頁", end: false, icon: "heart" },
+  { to: "/donate-page", label: "贊助頁", end: false, icon: "heart" },
 ];
 
 export function Shell() {

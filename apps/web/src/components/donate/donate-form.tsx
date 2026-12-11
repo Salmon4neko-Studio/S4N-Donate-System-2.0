@@ -2,8 +2,6 @@ import type { FormEvent } from "react";
 import { buttonClass, choiceClass, Field, Note, TextArea, TextInput } from "@/components/fields";
 import { providerLabel } from "@/lib/payment";
 
-const presets = [50, 100, 300, 500, 1000];
-
 export interface DonateMethod {
   id: string;
   name: string;
@@ -12,6 +10,7 @@ export interface DonateMethod {
 export function DonateForm({
   min,
   max,
+  presets,
   methods,
   amount,
   pluginId,
@@ -27,6 +26,7 @@ export function DonateForm({
 }: {
   min: number;
   max: number;
+  presets: number[];
   methods: DonateMethod[];
   amount: number;
   pluginId: string;
@@ -40,7 +40,7 @@ export function DonateForm({
   onMessage: (value: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
-  const choices = presets.filter((value) => value >= min && value <= max);
+  const choices = presets.filter((value) => Number.isInteger(value) && value >= min && value <= max);
 
   return (
     <form onSubmit={onSubmit} className="s4n-fields">

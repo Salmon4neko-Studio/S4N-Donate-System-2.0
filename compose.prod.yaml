@@ -49,6 +49,7 @@ services:
       PORT: "8787"
     volumes:
       - s4n_alert_sounds:/data/alert-sounds
+      - s4n_donate_assets:/data/donate-assets
     depends_on:
       postgres:
         condition: service_healthy
@@ -194,3 +195,5 @@ volumes:
     name: s4n_prod_backups
   s4n_alert_sounds:
     name: s4n_prod_alert_sounds
+  s4n_donate_assets:
+    name: s4n_prod_donate_assets

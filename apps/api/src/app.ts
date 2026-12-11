@@ -42,6 +42,10 @@ import {
 import { previewChatMessage } from "s4n-donate-system-2.0-plugin-chat-overlay";
 import { registerAlertSoundRoutes } from "./alerts/routes.js";
 import type { AlertSoundStore } from "./alerts/sound.js";
+import { registerDonatePageRoutes, readPublicDonatePage } from "./donate/routes.js";
+import type { DonateAssetStore } from "./donate/assets.js";
+import { amountBelowMinimumMessage } from "./donate/page.js";
+import { createMemoryDonatePageStore, type DonatePageStore } from "./donate/store.js";
 
 export interface AppDeps {
   envName: RuntimeEnv;
@@ -72,6 +76,8 @@ export interface AppDeps {
   /** Fired after a plugin is enabled or its settings are saved. */
   onPluginsChanged?: (pluginId?: string) => void;
   alertSounds?: AlertSoundStore;
+  donatePages?: DonatePageStore;
+  donateAssets?: DonateAssetStore;
 }
 
 export function createApp(deps: AppDeps): Hono<SessionEnv> {
@@ -87,6 +93,8 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
   const guard = originGuard(dashboardOrigins);
   const trustProxy = deps.trustProxy === true;
   const caller = (header: string | undefined) => clientKey(header, trustProxy);
+  const donatePages = deps.donatePages ?? createMemoryDonatePageStore();
+  const donationBounds = { min: deps.donationMin, max: deps.donationMax };
 
   app.use("*", async (c, next) => {
     c.header("x-content-type-options", "nosniff");
@@ -99,7 +107,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
     "/api/*",
     cors({
       origin: (origin) => (readOrigins.has(origin) ? origin : null),
-      allowMethods: ["GET", "POST", "PUT", "OPTIONS"],
+      allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
       allowHeaders: ["content-type"],
       credentials: true,
     }),
@@ -307,6 +315,16 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
     version: alerts?.manifest.version ?? "0.3.0",
   });
 
+  registerDonatePageRoutes(app, {
+    pages: donatePages,
+    ...(deps.donateAssets !== undefined ? { assets: deps.donateAssets } : {}),
+    session,
+    guard,
+    donationMin: deps.donationMin,
+    donationMax: deps.donationMax,
+    caller,
+  });
+
   app.get("/api/donations", session, async (c) => {
     const status = readStatusFilter(c.req.query("status"));
     if (status === "invalid") return c.json({ error: "invalid_status" }, 422);
@@ -342,6 +360,8 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
   app.get("/api/donate/options", async (c) => {
     c.header("cache-control", "no-store");
     try {
+      const page = await readPublicDonatePage(donatePages, donationBounds);
+      if (page === "unavailable") return c.json({ error: "donate_page_unavailable" }, 503);
       const methods = [];
       for (const plugin of deps.catalog) {
         if (!plugin.manifest.kind.includes("payment")) continue;
@@ -350,9 +370,10 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
       }
       return c.json({
         currency: "TWD",
-        minAmount: deps.donationMin,
-        maxAmount: deps.donationMax,
+        minAmount: page.limits.min,
+        maxAmount: page.limits.max,
         methods,
+        page: page.page,
       });
     } catch {
       return c.json({ error: "provider_unavailable" }, 503);
@@ -397,6 +418,12 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
       c.header("cache-control", "no-store");
       const body = await readJson(c.req.raw);
       if (!body.ok) return c.json({ error: "invalid_json" }, 422);
+      const page = await readPublicDonatePage(donatePages, donationBounds);
+      if (page === "unavailable") return c.json({ error: "donate_page_unavailable" }, 503);
+      const belowMinimum = amountBelowMinimumMessage(body.value, page.limits);
+      if (belowMinimum !== null) {
+        return c.json({ error: "amount_below_minimum", message: belowMinimum, minAmount: page.limits.min }, 422);
+      }
       const result = await createDonationCheckout({
         body: body.value,
         catalog: deps.catalog,
@@ -406,7 +433,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
         ledger: deps.ledger,
         bus: deps.bus,
         masterKey: deps.masterKey,
-        limits: { min: deps.donationMin, max: deps.donationMax },
+        limits: page.limits,
         publicBaseUrl: deps.publicBaseUrl,
         dashboardOrigin: deps.dashboardOrigin,
       });

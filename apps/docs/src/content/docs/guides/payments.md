@@ -12,6 +12,8 @@ S4N_DONATION_MIN_TWD=30
 S4N_DONATION_MAX_TWD=20000
 ```
 
+儀表板的贊助頁可以把最低金額調高，但不能低於 `S4N_DONATION_MIN_TWD`。建立訂單時伺服器會再用這個數字擋一次，太低的金額不會寫進帳本。見 [贊助頁客製化](/guides/donate-page/)。
+
 ## 要填的欄位
 
 每個金流外掛的欄位都一樣。三個密文用 `S4N_MASTER_KEY` 做 AES-256-GCM，填在外掛頁，只顯示「已設定」或「未設定」。`environment` 不是密文，在側欄「外掛」裡該付款方式的設定頁（`/plugins/{id}/settings`）。外掛要先啟用，選單才會列出它。

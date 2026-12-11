@@ -5,6 +5,7 @@ import { Shell } from "@/components/shell";
 import { useAuth } from "@/lib/auth";
 import { DashboardPage } from "@/pages/dashboard";
 import { DonatePage } from "@/pages/donate";
+import { DonateSettingsPage } from "@/pages/donate-settings";
 import { DonateCheckoutPage } from "@/pages/donate-checkout";
 import { DonatePayPage } from "@/pages/donate-pay";
 import { DonateCancelledPage, DonateResultPage } from "@/pages/donate-result";
@@ -36,6 +37,7 @@ export function App() {
           <Route path="marketplace" element={<MarketplacePage />} />
           <Route path="marketplace/:pluginId" element={<MarketplaceDetailPage />} />
           <Route path="overlay" element={<OverlayLinkPage />} />
+          <Route path="donate-page" element={<DonateSettingsPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
