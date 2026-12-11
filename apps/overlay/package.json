@@ -8,7 +8,7 @@
     "build": "tsc -p tsconfig.app.json --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 5181 --strictPort",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
-    "test": "node --experimental-strip-types --test src/status.test.ts"
+    "test": "node --experimental-strip-types --test src/status.test.ts src/api-origin.test.ts"
   },
   "dependencies": {
     "s4n-donate-system-2.0-design-tokens": "workspace:*",

@@ -37,6 +37,8 @@ Coolify 的代理（Traefik 或 Caddy）終止 TLS。我們的 Caddy 不發布�
 
 `S4N_ENV=production`、`S4N_TRUST_PROXY=1`、`S4N_TLS_MODE=proxy` 寫在 Compose 裡，不用另填。`S4N_DASHBOARD_ORIGIN`、`S4N_OVERLAY_ORIGIN`、`S4N_PUBLIC_BASE_URL` 由主機名組成，分別是 `https://` 加上 `S4N_DOMAIN` 或 `S4N_OVERLAY_HOST`，沒有路徑、沒有埠號。
 
+`S4N_OVERLAY_HOST` 是唯一的疊層主機名設定，必須跟 `S4N_DOMAIN` 不同。儀表板的「疊層」頁只是用它組出完整的 OBS 網址，不是另一個網域欄位。OBS 網址帶著權杖，實況畫面和截圖常常會拍到。分開的來源讓疊層頁讀不到儀表板的登入 Cookie，疊層與外掛的程式也到不了儀表板。
+
 | 名稱 | 必填 | 說明 |
 | --- | --- | --- |
 | `S4N_DOMAIN` | 是 | 儀表板主機名，例如 `donate.example`。不要寫 `https://` |

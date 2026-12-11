@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { goalAchieved, goalPercent, parseGoalSettings } from "s4n-donate-system-2.0-plugin-goals";
+import { apiOrigin, overlaySocketUrl } from "./api-origin";
 import { noteEvent, readCursor, readSeen } from "./cursor";
 import { overlayStatusLine, type OverlayConnection } from "./status";
 import { formatTwd } from "./money";
@@ -112,16 +113,11 @@ function readCurrent(value: unknown): number {
 }
 
 function socketUrl(token: string, since: string | null): string {
-  const httpUrl = import.meta.env.VITE_API_URL ?? "http://localhost:8787";
-  const url = new URL(httpUrl);
-  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-  url.pathname = "/ws/overlay";
-  url.search = "";
-  url.hash = "";
-  url.searchParams.set("token", token);
-  url.searchParams.set("plugin", PLUGIN_ID);
-  if (since !== null) url.searchParams.set("since", since);
-  return url.toString();
+  return overlaySocketUrl(apiOrigin(), {
+    token,
+    plugin: PLUGIN_ID,
+    ...(since !== null ? { since } : {}),
+  });
 }
 
 function readSocketMessage(

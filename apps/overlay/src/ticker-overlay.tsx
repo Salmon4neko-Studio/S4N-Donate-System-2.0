@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { parseTickerSettings, tickerDurationSec } from "s4n-donate-system-2.0-plugin-ticker";
+import { apiOrigin, overlaySocketUrl } from "./api-origin";
 import { overlayStatusLine, type OverlayConnection } from "./status";
 
 const PLUGIN_ID = "official.ticker";
@@ -79,15 +80,7 @@ export function TickerOverlay({ token, transparent, preview }: { token: string; 
 }
 
 function socketUrl(token: string): string {
-  const httpUrl = import.meta.env.VITE_API_URL ?? "http://localhost:8787";
-  const url = new URL(httpUrl);
-  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-  url.pathname = "/ws/overlay";
-  url.search = "";
-  url.hash = "";
-  url.searchParams.set("token", token);
-  url.searchParams.set("plugin", PLUGIN_ID);
-  return url.toString();
+  return overlaySocketUrl(apiOrigin(), { token, plugin: PLUGIN_ID });
 }
 
 function readSettings(raw: string): Record<string, unknown> | null {

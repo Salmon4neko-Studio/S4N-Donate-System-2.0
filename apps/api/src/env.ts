@@ -37,7 +37,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): ApiEnv {
   }
 
   const dashboardOrigin = parseOrigin(source.S4N_DASHBOARD_ORIGIN ?? "http://localhost:5180", "S4N_DASHBOARD_ORIGIN");
-  const overlayOrigin = parseOrigin(source.S4N_OVERLAY_ORIGIN ?? "http://localhost:5181", "S4N_OVERLAY_ORIGIN");
+  const overlayOrigin = parseOverlayOrigin(source.S4N_OVERLAY_ORIGIN, env, dashboardOrigin);
   const publicBaseUrl = parsePublicBase(
     source.S4N_PUBLIC_BASE_URL ?? (env === "production" ? "" : "http://127.0.0.1:8787"),
   );
@@ -80,6 +80,16 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): ApiEnv {
     eventCleanupIntervalMinutes,
     eventReplayLimit,
   };
+}
+
+function parseOverlayOrigin(value: string | undefined, env: RuntimeEnv, dashboardOrigin: string): string {
+  const raw = value ?? (env === "production" ? "" : "http://localhost:5181");
+  if (raw.trim() === "") throw new Error("S4N_OVERLAY_ORIGIN is required");
+  const overlayOrigin = parseOrigin(raw, "S4N_OVERLAY_ORIGIN");
+  if (overlayOrigin === dashboardOrigin) {
+    throw new Error("S4N_OVERLAY_ORIGIN must differ from S4N_DASHBOARD_ORIGIN");
+  }
+  return overlayOrigin;
 }
 
 function parsePublicBase(value: string): string {
