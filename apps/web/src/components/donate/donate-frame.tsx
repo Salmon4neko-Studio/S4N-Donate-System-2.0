@@ -28,7 +28,7 @@ export function DonateCanvas({
 
 function DonateCard({ look, children }: { look: DonateLook; children: ReactNode }) {
   return (
-    <article className="ts-box is-raised s4n-sheet s4n-donate-card s4n-rise">
+    <article className="ts-box is-raised s4n-sheet s4n-donate-card s4n-card s4n-rise">
       {look.bannerUrl ? <img className="s4n-donate-banner" src={look.bannerUrl} alt="頁首橫幅" /> : null}
       <div className="ts-content is-padded">
         <div className="s4n-donate-identity">

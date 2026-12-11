@@ -171,7 +171,7 @@ export function MarketplacePage() {
 function FeaturedCard({ plugin }: { plugin: MarketplaceListing }) {
   const shot = plugin.screenshots[0];
   return (
-    <article className="ts-box is-raised s4n-feature-card">
+    <article className="ts-box is-raised s4n-feature-card s4n-card">
       <div className="ts-content is-padded s4n-stack">
         {shot ? <PluginFrame frame={shot.frame} alt={shot.alt} caption={shot.caption} /> : null}
         <div className="s4n-card-title">
@@ -190,7 +190,7 @@ function FeaturedCard({ plugin }: { plugin: MarketplaceListing }) {
 
 function StoreCard({ plugin }: { plugin: MarketplaceListing }) {
   return (
-    <article className="ts-box is-raised s4n-store-card">
+    <article className="ts-box is-raised s4n-store-card s4n-card">
       <div className="ts-content is-padded s4n-stack">
         <div className="s4n-card-title">
           <PluginMark icon={plugin.icon} name={plugin.name} />

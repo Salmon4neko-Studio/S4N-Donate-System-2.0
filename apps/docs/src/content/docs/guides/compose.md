@@ -19,7 +19,7 @@ docker compose up --build
 | overlay | 5181 | 8080 |
 | docs | 4321 | 8080 |
 
-API 容器會先執行 `prisma migrate deploy`，再聽 8787。儀表板與疊層用自己頁面的 `/api` 與 `/ws`。nginx 把這兩條轉到 `api:8787`，所以映像不再把 `localhost:8787` 寫進去。直接開 API 仍然是 `http://127.0.0.1:8787`。
+API 容器會先執行 `prisma migrate deploy`，再聽 8787。儀表板與疊層用自己頁面的 `/api` 與 `/ws`。nginx 把這兩條轉到 `api:8787`。疊層的提示音、目標與跑馬燈也走頁面自己的來源，映像不寫進 `localhost:8787`。直接開 API 仍然是 `http://127.0.0.1:8787`。
 
 ## 本機預設，不是機密
 

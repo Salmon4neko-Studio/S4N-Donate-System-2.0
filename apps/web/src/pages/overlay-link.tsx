@@ -101,7 +101,7 @@ export function OverlayLinkPage() {
       {state.status === "error" ? <Note tone="danger">讀不到疊層網址。</Note> : null}
 
       {link ? (
-        <section className="ts-box is-raised">
+        <section className="ts-box is-raised s4n-card">
           <div className="ts-content is-padded s4n-stack">
             {link.url ? (
               <>

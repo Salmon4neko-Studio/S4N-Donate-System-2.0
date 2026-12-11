@@ -82,7 +82,9 @@ test("a test chat message is not a ledger row and keeps markup as text", async (
   assert.equal(line.badges.some((badge) => badge.setId === "broadcaster"), true);
   assert.equal(line.fragments.some((fragment) => fragment.type === "emote" && fragment.id === "25"), true);
   assert.equal(line.donation, undefined);
-  const url = new URL("http://localhost:5181/?token=abc&plugin=official.chat-overlay&transparent=1");
+  const url = new URL("http://localhost:5181/?token=abc&transparent=1");
+  assert.equal(url.searchParams.get("plugin"), null);
+  assert.equal(url.searchParams.get("transparent"), "1");
   assert.equal(url.searchParams.has("clientId"), false);
   assert.equal(url.searchParams.has("clientSecret"), false);
 });

@@ -74,6 +74,8 @@ OBS 不帶登入 Cookie。疊層網址帶一組每個營運者一枚的權杖。
 
 這組網址等於通行憑證。不要提交到版本庫，也不要貼到會記錄網址的公開服務。
 
+疊層必須用跟儀表板不同的主機名。OBS 網址帶著權杖，實況與截圖常常會拍到它。另一個來源使疊層頁讀不到儀表板的登入 Cookie，疊層與外掛的程式也到不了儀表板。要填的只有這個主機名。儀表板的「疊層」頁用它組出完整網址，不是再填一次。
+
 贊助提醒與聊天疊層共用這一組權杖，也共用這一條網址。網址上不再用 `plugin` 選擇畫面。舊網址若還帶著 `plugin`，會打開同一張畫布。Twitch 的 Client ID 與 Client Secret 若有填，跟綠界金鑰一樣密封在 `EncryptedPluginSetting`，附加驗證資料仍是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。儀表板只看得到「已設定」或「未設定」。解密只發生在 API 程序裡，用來向 Twitch 換應用程式權杖並抓徽章；那個應用程式權杖不會寫進 OBS 網址、事件、設定 API，或疊層的 `/api/overlay/scene` 回應。
 
 `/api/overlay/scene` 只認網址上的權杖，不看登入 Cookie。它回傳畫布尺寸，以及已啟用且宣告了版位的外掛名稱與比例，沒有外掛設定，也沒有密文。
@@ -100,7 +102,7 @@ OBS 不帶登入 Cookie。疊層網址帶一組每個營運者一枚的權杖。
 - 防火牆只開 SSH、80、443。`compose.prod.yaml` 與 `compose.coolify.yaml` 都不發布 5432 或 8787。API 只在 Docker 網路裡。自己管 TLS 時，對外只有 Caddy。放在 Coolify 時，80 與 443 是 Coolify 的代理，見 [Coolify](/guides/coolify/)
 - `S4N_TRUST_PROXY` 由這兩份 Compose 設成 `1`，只採 `X-Forwarded-For` 的最後一跳。`compose.prod.yaml` 的 Caddy 是唯一入口，轉送標頭會收成訪客那一跳。Coolify 前面還有一層代理，`S4N_TLS_MODE=proxy` 會先把訪客位址收成單一的 `X-Forwarded-For`，並把 `X-Forwarded-Proto` 寫成 `https`。不要把 API 埠直接暴露出來，否則客戶端可以偽造那些標頭
 - `S4N_PUBLIC_BASE_URL` 是儀表板網域的 https 來源，沒有路徑。付款通知打這個網域的 `/api/payments/...`
-- 疊層使用另一個主機名。儀表板的預覽 iframe 不該跟登入頁同一個來源
+- 疊層使用另一個主機名。OBS 網址帶著權杖，實況與截圖常常會拍到。分開的來源讓疊層頁讀不到儀表板的登入 Cookie。儀表板的「疊層」頁只負責把這個主機名組成完整網址
 - Cookie 在正式環境是 `Secure` 加 `SameSite=Lax`。會改狀態的請求只接受儀表板來源
 - 備份 volume 要拷到別台機器。主金鑰與 dump 一起留。提示音不在資料庫裡。`compose.prod.yaml` 把音效放在 `s4n_prod_alert_sounds`。Coolify 會給對應的 volume 加上資源前綴，見 [Coolify](/guides/coolify/)。Caddy 的憑證資料不要進版本庫
 - GHCR 套件的可見範圍要自己確認。私有套件的伺服器要另外登入，不要把權杖寫進儲存庫

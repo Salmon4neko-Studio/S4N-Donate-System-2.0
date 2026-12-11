@@ -35,7 +35,7 @@
   --ts-negative-900: #3d0d11;
 
   --ts-accent-color: var(--s4n-color-orange);
-  --ts-accent-foreground-color: #1a1512;
+  --ts-accent-foreground-color: var(--s4n-color-on-primary);
 
   --ts-gray-50: var(--s4n-color-paper-raised);
   --ts-gray-75: #f6f0e7;
@@ -49,7 +49,7 @@
   --ts-gray-800: var(--s4n-color-ink);
   --ts-gray-900: #1a1411;
 
-  --ts-link-700: var(--s4n-color-indigo);
+  --ts-link-700: var(--s4n-color-orange);
 
   --ts-tonal-primary-400: var(--s4n-color-orange-soft);
   --ts-tonal-primary-800: var(--s4n-color-orange-ink);
@@ -91,7 +91,7 @@ body.is-rounded {
   --ts-gray-800: #f6efe6;
   --ts-gray-900: #fffaf4;
 
-  --ts-link-700: #c5d0e6;
+  --ts-link-700: var(--s4n-color-orange);
 
   --ts-tonal-primary-400: #a35a00;
   --ts-tonal-primary-800: var(--s4n-color-orange-soft);
@@ -141,18 +141,14 @@ body {
 }
 
 /*
- * 粉圓只有 Regular 一個字重。標題改靠字級與字距分層，
- * 不再用襯線，也不把 600 交給瀏覽器去假粗。
+ * Noto Sans TC ships 400, 500, and 700. Page headings use 700.
  */
 h1.ts-header,
+h2.ts-header,
+h3.ts-header,
 .ts-blankslate .header {
-  font-weight: 400;
-  letter-spacing: 0.04em;
-}
-
-h2.ts-header {
-  font-weight: 400;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  letter-spacing: normal;
 }
 
 h1.ts-header,
@@ -189,16 +185,59 @@ a.ts-button:focus-visible {
   --indicator-color: var(--s4n-color-orange);
 }
 
-.ts-button.is-accent:hover {
+.ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative) {
+  --accent-color: var(--s4n-color-orange);
+  --accent-foreground-color: var(--s4n-color-on-primary);
+  background: var(--s4n-color-orange);
+  border-color: var(--s4n-color-orange);
+  color: var(--s4n-color-on-primary);
+  transition:
+    background-color var(--s4n-duration) var(--s4n-ease),
+    border-color var(--s4n-duration) var(--s4n-ease),
+    color var(--s4n-duration) var(--s4n-ease),
+    transform var(--s4n-duration) var(--s4n-ease),
+    box-shadow var(--s4n-duration) var(--s4n-ease);
+}
+
+.ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative) .ts-icon {
+  color: var(--s4n-color-on-primary);
+}
+
+.ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):hover,
+.ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):focus-visible {
   --accent-color: var(--s4n-color-orange-hover);
+  background: var(--s4n-color-orange-hover);
+  border-color: var(--s4n-color-orange-hover);
+  color: var(--s4n-color-on-primary);
+  transform: translateY(var(--s4n-lift-button));
+  box-shadow: var(--s4n-shadow-button);
 }
 
-.ts-button.is-accent:active {
+.ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):hover .ts-icon,
+.ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):focus-visible .ts-icon,
+.ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active,
+.ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active .ts-icon {
+  color: var(--s4n-color-on-primary);
+}
+
+.ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active {
   --accent-color: var(--s4n-color-orange-active);
+  background: var(--s4n-color-orange-active);
+  border-color: var(--s4n-color-orange-active);
+  transform: translateY(0);
+  box-shadow: none;
 }
 
-.ts-button.is-accent.is-loading::after {
-  color: #1a1512;
+.ts-button.is-accent.is-loading:not(.is-outlined, .is-ghost),
+.ts-button.is-accent.is-loading:not(.is-outlined, .is-ghost):hover,
+.ts-button.is-accent.is-loading:not(.is-outlined, .is-ghost):focus-visible,
+.ts-button.is-accent.is-loading:not(.is-outlined, .is-ghost):active {
+  color: transparent;
+  transform: none;
+}
+
+.ts-button.is-accent.is-loading:not(.is-outlined, .is-ghost)::after {
+  color: var(--s4n-color-on-primary);
 }
 
 .s4n-kicker {
@@ -270,6 +309,21 @@ p .ts-text.is-link,
   margin-inline: 0.3rem;
 }
 
+.ts-text.is-link.is-link.is-link,
+.ts-text.is-link.is-link.is-link:visited {
+  color: var(--s4n-color-orange);
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+  transition: color var(--s4n-duration) var(--s4n-ease);
+}
+
+.ts-text.is-link.is-link.is-link:hover,
+.ts-text.is-link.is-link.is-link:focus-visible,
+.ts-text.is-link.is-link.is-link:active {
+  color: var(--s4n-color-link-hover);
+  text-decoration: underline;
+}
+
 .s4n-dashboard {
   min-height: 100svh;
   background: var(--ts-page-background-default);
@@ -300,7 +354,7 @@ p .ts-text.is-link,
 
 .s4n-brand .ts-header {
   display: block;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.12em;
   line-height: 1;
 }
@@ -416,6 +470,17 @@ p .ts-text.is-link,
 
 .s4n-cards {
   --gap: 1rem;
+}
+
+.s4n-card {
+  transition:
+    transform var(--s4n-duration) var(--s4n-ease),
+    box-shadow var(--s4n-duration) var(--s4n-ease);
+}
+
+.s4n-card:hover {
+  transform: translateY(var(--s4n-lift-card));
+  box-shadow: var(--s4n-shadow-hover);
 }
 
 .s4n-symbol {
@@ -581,7 +646,7 @@ p .ts-text.is-link,
 }
 
 .s4n-mono input {
-  font-family: ui-monospace, "SFMono-Regular", "jf open 粉圓", monospace;
+  font-family: ui-monospace, "SFMono-Regular", "Noto Sans TC", monospace;
   font-size: 0.75rem;
 }
 
@@ -621,8 +686,8 @@ p .ts-text.is-link,
   margin: 0;
   color: var(--ts-primary-700);
   font-size: var(--ts-font-size-30px);
-  font-weight: 400;
-  letter-spacing: 0.03em;
+  font-weight: 700;
+  letter-spacing: normal;
   line-height: 1.2;
 }
 
@@ -784,22 +849,41 @@ p .ts-text.is-link,
   list-style: none;
 }
 
-.s4n-donate-accent .ts-button.is-accent {
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative) {
+  --accent-color: var(--s4n-donate-accent);
   background-color: var(--s4n-donate-accent);
+  border-color: var(--s4n-donate-accent);
   color: var(--s4n-donate-accent-text);
 }
 
-.s4n-donate-accent .ts-button.is-accent:hover {
-  --accent-color: color-mix(in srgb, var(--s4n-donate-accent), var(--s4n-color-ink) 12%);
-  background-color: var(--accent-color);
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative) .ts-icon {
+  color: var(--s4n-donate-accent-text);
 }
 
-.s4n-donate-accent .ts-button.is-accent:active {
-  --accent-color: color-mix(in srgb, var(--s4n-donate-accent), var(--s4n-color-ink) 20%);
-  background-color: var(--accent-color);
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):hover,
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):focus-visible {
+  --accent-color: var(--s4n-donate-accent);
+  background: var(--s4n-donate-accent);
+  background-color: var(--s4n-donate-accent);
+  border-color: var(--s4n-donate-accent);
+  color: var(--s4n-donate-accent-text);
+  transform: translateY(var(--s4n-lift-button));
+  box-shadow: var(--s4n-shadow-button);
 }
 
-.s4n-donate-accent .ts-button.is-accent.is-loading::after {
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):hover .ts-icon,
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):focus-visible .ts-icon,
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active,
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active .ts-icon {
+  color: var(--s4n-donate-accent-text);
+}
+
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.s4n-donate-accent .ts-button.is-accent.is-loading:not(.is-outlined, .is-ghost)::after {
   color: var(--s4n-donate-accent-text);
 }
 
@@ -820,6 +904,18 @@ p .ts-text.is-link,
 @media (max-width: 860px) {
   .s4n-donate-preview {
     position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s4n-card:hover,
+  .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):hover,
+  .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):focus-visible,
+  .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active,
+  .s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):hover,
+  .s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):focus-visible,
+  .s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active {
+    transform: none;
   }
 }
 
@@ -868,7 +964,8 @@ p .ts-text.is-link,
   gap: 1rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 0.35rem;
+  padding-top: 0.35rem;
+  padding-bottom: 1.25rem;
 }
 
 .s4n-feature-card {
