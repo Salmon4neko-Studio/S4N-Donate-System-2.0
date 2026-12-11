@@ -46,7 +46,7 @@ export function PluginSettingsPage() {
         </Note>
       ) : null}
       {plugin?.enabled ? (
-        <section className="ts-box is-raised">
+        <section className={wide ? "ts-box is-raised" : "ts-box is-raised s4n-card"}>
           <div className={`ts-content is-padded ${wide ? "s4n-alert-settings" : ""}`}>
             <div className="s4n-stack">
               <PluginSettingsForm pluginId={plugin.id} scope="public" onDraft={wide ? setDrafts : undefined} />

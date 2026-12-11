@@ -22,7 +22,7 @@ export function PublicPage({
             {link.label}
           </Link>
         ) : null}
-        <article className="ts-box is-raised s4n-sheet s4n-rise">
+        <article className="ts-box is-raised s4n-sheet s4n-rise s4n-card">
           <div className="ts-content is-padded">
             <p className="s4n-kicker">{kicker}</p>
             {title ? <h1 className="ts-header is-huge">{title}</h1> : null}

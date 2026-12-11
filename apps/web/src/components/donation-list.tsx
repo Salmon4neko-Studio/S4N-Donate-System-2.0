@@ -69,7 +69,7 @@ function DonationItem({ donation, onReload }: { donation: DonationRow; onReload:
   }
 
   return (
-    <article className={`ts-box is-raised is-start-indicated ${indicatorClass[donation.status]}`}>
+    <article className={`ts-box is-raised is-start-indicated s4n-card ${indicatorClass[donation.status]}`}>
       <div className="ts-content is-padded">
         <header className="s4n-split">
           <h2 className="ts-header is-large">{donation.donorName}</h2>

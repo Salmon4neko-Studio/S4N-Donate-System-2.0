@@ -55,7 +55,7 @@ export function DashboardPage() {
 
       <HealthLine state={state} />
 
-      <section className="ts-box is-raised is-top-indicated">
+      <section className="ts-box is-raised is-top-indicated s4n-card">
         <div className="ts-content is-padded">
           <div className="ts-header is-large is-start-icon">
             <span className="ts-icon is-flask-icon" aria-hidden="true" />
@@ -102,7 +102,7 @@ export function DashboardPage() {
       <EventLog refreshKey={eventRefresh} />
 
       <section className="ts-grid is-3-columns s4n-cards">
-        <article className="column ts-box is-raised is-top-indicated">
+        <article className="column ts-box is-raised is-top-indicated s4n-card">
           <div className="ts-content is-padded">
             <div className="ts-header is-start-icon">
               <span className="ts-icon is-receipt-icon" aria-hidden="true" />
@@ -120,7 +120,7 @@ export function DashboardPage() {
             <span className="ts-icon is-receipt-icon s4n-symbol" />
           </div>
         </article>
-        <article className="column ts-box is-raised is-top-indicated">
+        <article className="column ts-box is-raised is-top-indicated s4n-card">
           <div className="ts-content is-padded">
             <div className="ts-header is-start-icon">
               <span className="ts-icon is-display-icon" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function DashboardPage() {
             <span className="ts-icon is-display-icon s4n-symbol" />
           </div>
         </article>
-        <article className="column ts-box is-raised is-top-indicated">
+        <article className="column ts-box is-raised is-top-indicated s4n-card">
           <div className="ts-content is-padded">
             <div className="ts-header is-start-icon">
               <span className="ts-icon is-puzzle-piece-icon" aria-hidden="true" />

@@ -1,12 +1,12 @@
-/* S4N shared design tokens */
+/* Colors and motion come from packages/design-tokens/tokens.css. */
 :root {
-  --s4n-primary: #F28500;
-  --s4n-primary-hover: #d97700;
-  --s4n-primary-active: #bf6900;
-  --s4n-link-hover: #ff9a1f;
-  --s4n-on-primary: #fff;
+  --s4n-primary: var(--s4n-color-orange);
+  --s4n-primary-hover: var(--s4n-color-orange-hover);
+  --s4n-primary-active: var(--s4n-color-orange-active);
+  --s4n-link-hover: var(--s4n-color-link-hover);
+  --s4n-on-primary: var(--s4n-color-on-primary);
 
-  --sl-font: "jf open 粉圓", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --sl-font: var(--s4n-font-sans);
 
   /* 淺色與暗色都用同一支主色。連結、標題、實心底是 #F28500，實心上的字是白。白字對比較低，與行銷站同一份規格。 */
   --sl-color-accent-low: #4a2c12;
@@ -22,8 +22,13 @@
 }
 
 :root[data-theme="light"] {
+  color-scheme: light;
   /* 淺色只換淡底。連結與標題仍是主色，不再改成較深的棕色。 */
   --sl-color-accent-low: #fae8d1;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 .sidebar-content .group-label,
@@ -89,6 +94,11 @@
   background: var(--s4n-primary);
   border-color: var(--s4n-primary);
   color: var(--s4n-on-primary);
+  transition:
+    background var(--s4n-duration) var(--s4n-ease),
+    border-color var(--s4n-duration) var(--s4n-ease),
+    color var(--s4n-duration) var(--s4n-ease),
+    transform var(--s4n-duration) var(--s4n-ease);
 }
 
 .sl-link-button.primary:hover,
@@ -96,10 +106,20 @@
   background: var(--s4n-primary-hover);
   border-color: var(--s4n-primary-hover);
   color: var(--s4n-on-primary);
+  transform: translateY(var(--s4n-lift-button));
 }
 
 .sl-link-button.primary:active {
   background: var(--s4n-primary-active);
   border-color: var(--s4n-primary-active);
   color: var(--s4n-on-primary);
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-link-button.primary:hover,
+  .sl-link-button.primary:focus-visible,
+  .sl-link-button.primary:active {
+    transform: none;
+  }
 }

@@ -97,12 +97,12 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 | 資料 | Prisma 7.10、PostgreSQL 16（`postgres:16-alpine`）、`@prisma/adapter-pg` |
 | 前端 | Vite 8、React 19 |
 | 儀表板 / 贊助頁 UI | [Tocas UI](https://tocas-ui.com/) 5.7，輔以自訂元件 |
-| 字體 | 本機自託管 [jf open 粉圓 2.1](https://github.com/justfont/open-huninn-font/releases/tag/v2.1)（justfont，SIL OFL 1.1），不連外部字型 CDN |
+| 字體 | Noto Sans TC（本機自託管） |
 | 疊層樣式 | 獨立樣式；共用同一字型家族。建置使用 Tailwind CSS 4 |
 | 文件 | Astro 7、Starlight |
 | 部署 | Docker、Caddy 2.10、GitHub Actions、GHCR（`linux/amd64`） |
 
-品牌主色是 `#F28500`。實心按鈕使用該色填色，文字為 `#1a1512`。
+品牌主色是 `#F28500`。實心按鈕使用該色填色，文字為白色。
 
 ---
 
@@ -199,8 +199,6 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 ## 授權
 
 本專案採用 [MIT License](LICENSE)。Copyright (c) 2026 S4N DONATE SYSTEM contributors。
-
-儀表板、贊助頁與疊層使用的 jf open 粉圓字型，授權為 SIL Open Font License 1.1，檔案與授權全文在 `packages/design-tokens/fonts/`。
 
 ---
 

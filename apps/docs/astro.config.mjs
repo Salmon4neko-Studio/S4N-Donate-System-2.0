@@ -32,7 +32,7 @@ export default defineConfig({
       components: {
         SocialIcons: "./src/components/SocialIcons.astro",
       },
-      customCss: ["s4n-donate-system-2.0-design-tokens/fonts.css", "./src/styles/custom.css"],
+      customCss: ["s4n-donate-system-2.0-design-tokens/tokens.css", "./src/styles/custom.css"],
       sidebar: [
         {
           label: "開始",

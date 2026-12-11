@@ -153,14 +153,14 @@ function Detail({
             </div>
           ) : null}
           <p className="ts-text is-small is-description">示意畫面跟著分類畫在這個頁面上，不載入外掛提供的網址。</p>
-          <section className="ts-box is-raised">
+          <section className="ts-box is-raised s4n-card">
             <div className="ts-content is-padded s4n-stack">
               <h2 className="ts-header">更新紀錄</h2>
               <p className="ts-text">{plugin.changelog}</p>
             </div>
           </section>
         </div>
-        <aside className="ts-box is-raised is-top-indicated">
+        <aside className="ts-box is-raised is-top-indicated s4n-card">
           <div className="ts-content is-padded s4n-stack">
             <h2 className="ts-header">安裝</h2>
             <p className="ts-text is-description">

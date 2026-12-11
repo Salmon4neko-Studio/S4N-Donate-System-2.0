@@ -93,7 +93,7 @@
   background: var(--s4n-alert-secondary, #fbf8f3);
   color: var(--s4n-alert-body, #6b5e56);
   padding: 1rem 1.25rem 1.1rem;
-  font-family: "jf open 粉圓", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   box-shadow: 0 10px 30px rgba(36, 28, 24, 0.08);
 }
 
