@@ -2,12 +2,15 @@
 
 /*
  * S4N 的視覺基礎。溫暖紙色、橘色印、靛藍字，留白比線條多。
- * 字體是 jf open 粉圓 2.1，內文與標題同一家族。見 fonts.css。
+ * 字體是本機自託管的 Noto Sans TC（字重 400、500、700）。見 fonts.css。
  * Spacing follows Tailwind's 4px scale. Named steps below are the ones
  * shells should prefer: 4, 8, 12, 16, 24, 32, 48, 72.
  *
- * Brand orange is #f28500. Solid controls use that fill with #1a1512 text
- * (7.01:1). Small text on paper stays #995400 (5.02:1 on #f3eee6).
+ * Brand orange is #f28500, shared with the marketing site. Solid primary
+ * controls use that fill with white text and icons. Hover is #d97700,
+ * active is #bf6900, link hover is #ff9a1f. Small text on paper stays
+ * #995400 (5.02:1 on #f3eee6). Motion is 200ms ease: buttons lift -2px,
+ * cards lift -4px. prefers-reduced-motion drops those transforms.
  */
 :root {
   --s4n-color-paper: #f3eee6;
@@ -16,15 +19,17 @@
   --s4n-color-ink-soft: #6b5e56;
   --s4n-color-line: #e3d8cb;
   --s4n-color-orange: #f28500;
-  --s4n-color-orange-hover: #e07b00;
-  --s4n-color-orange-active: #d67600;
+  --s4n-color-orange-hover: #d97700;
+  --s4n-color-orange-active: #bf6900;
+  --s4n-color-link-hover: #ff9a1f;
+  --s4n-color-on-primary: #fff;
   --s4n-color-orange-ink: #995400;
   --s4n-color-orange-soft: #fae8d1;
   --s4n-color-indigo: #2c3a55;
   --s4n-color-moss: #3d6a58;
   --s4n-color-warning: #8a5a2a;
 
-  --s4n-font-sans: "jf open 粉圓", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --s4n-font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 
   --s4n-space-1: 0.25rem;
   --s4n-space-2: 0.5rem;
@@ -40,10 +45,16 @@
   --s4n-radius-pill: 999px;
 
   --s4n-shadow-soft: 0 24px 60px -40px rgba(70, 42, 28, 0.55);
+  --s4n-shadow-hover: 0 18px 40px rgba(17, 21, 24, 0.12);
+  --s4n-shadow-button: 0 6px 20px rgba(242, 133, 0, 0.35);
 
   --s4n-motion-swift: 180ms;
   --s4n-motion-calm: 420ms;
   --s4n-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --s4n-duration: 200ms;
+  --s4n-ease: ease;
+  --s4n-lift-button: -2px;
+  --s4n-lift-card: -4px;
 
   color-scheme: light;
 }

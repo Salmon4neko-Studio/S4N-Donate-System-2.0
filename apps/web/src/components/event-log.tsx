@@ -101,7 +101,7 @@ export function EventLog({ refreshKey }: { refreshKey: number }) {
   }, [refreshKey]);
 
   return (
-    <section className="ts-box is-raised is-top-indicated" aria-labelledby="event-log-title">
+    <section className="ts-box is-raised is-top-indicated s4n-card" aria-labelledby="event-log-title">
       <div className="ts-content is-padded">
         <div className="ts-header is-large is-start-icon" id="event-log-title">
           <span className="ts-icon is-clock-rotate-left-icon" aria-hidden="true" />

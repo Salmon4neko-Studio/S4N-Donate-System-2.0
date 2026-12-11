@@ -51,7 +51,7 @@ export function PluginCard({
   }
 
   return (
-    <article className="ts-box is-raised" id={`plugin-${plugin.id}`}>
+    <article className="ts-box is-raised s4n-card" id={`plugin-${plugin.id}`}>
       <div className="ts-content is-padded s4n-stack">
         <div className="s4n-split">
           <h2 className="ts-header is-large">{plugin.name}</h2>
