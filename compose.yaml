@@ -1,7 +1,8 @@
 # 本機開發用。密碼與全零主金鑰只給這台機器。
 # 正式環境用 compose.prod.yaml，不要把這份暴露到網際網路。
 # web、overlay、docs 的 nginx 以非 root 聽 8080，主機埠維持 5180、5181、4321。
-# 瀏覽器打到頁面自己的 /api 與 /ws，由 nginx 轉到 api，映像不再寫死 localhost:8787。
+# 瀏覽器打到頁面自己的 /api 與 /ws，由 nginx 轉到 api。
+# 疊層呼叫頁面自己的來源，映像不寫死 localhost:8787。
 
 services:
   postgres:

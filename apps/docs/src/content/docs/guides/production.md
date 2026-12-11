@@ -11,11 +11,11 @@ description: 用 Caddy、Compose 與 GHCR 映像把儀表板、疊層與 API 放
 
 ## 為什麼疊層用另一個主機名
 
-儀表板、贊助頁與 API 在同一個網域，例如 `https://donate.example`。疊層在 `https://overlay.donate.example`。
+儀表板、贊助頁與 API 在同一個網域，例如 `https://donate.example`。疊層在 `https://overlay.donate.example`。要填的疊層設定只有 `S4N_OVERLAY_HOST`。Compose 把它組成 `https://` 加上這個主機名，放進 API 的 `S4N_OVERLAY_ORIGIN`。儀表板的「疊層」頁用這個來源組出完整的 OBS 網址，不是再設一次網域。
 
-同一個網域底下如果把疊層放在 `/overlay`，會蓋掉儀表板自己的「疊層」頁。預覽用的 iframe 也是刻意跟儀表板不同來源，避免那個畫面帶著營運者的登入 Cookie。OBS 瀏覽器來源只是再開一個網址，多一個 DNS 記錄即可。
+OBS 網址帶著疊層權杖，實況畫面和截圖常常會拍到它。疊層用另一個來源之後，那個頁面讀不到儀表板的登入 Cookie，疊層與外掛的程式也到不了儀表板。同一個網域底下如果把疊層放在 `/overlay`，還會蓋掉儀表板自己的「疊層」頁。預覽用的 iframe 也因此跟儀表板不同來源。
 
-兩個主機名都會把 `/api` 與 `/ws` 轉到 API。儀表板與疊層因此用頁面自己的來源呼叫 API，映像裡不會寫進 `localhost:8787`。
+兩個主機名都會把 `/api` 與 `/ws` 轉到 API。疊層呼叫的是自己頁面的來源，正式建置不寫進 `localhost:8787`。
 
 文件站預設不部署。要的話再加第三個主機名，見下面的「文件」。
 
@@ -52,7 +52,6 @@ S4N_MASTER_KEY=貼上 openssl rand -base64 32 的結果
 S4N_DOMAIN=donate.example
 S4N_OVERLAY_HOST=overlay.donate.example
 S4N_DASHBOARD_ORIGIN=https://donate.example
-S4N_OVERLAY_ORIGIN=https://overlay.donate.example
 S4N_PUBLIC_BASE_URL=https://donate.example
 S4N_TLS_MODE=acme
 S4N_ACME_EMAIL=ops@example.com
@@ -60,7 +59,7 @@ S4N_BACKUP_RETENTION=14
 S4N_IMAGE_TAG=latest
 ```
 
-`S4N_PUBLIC_BASE_URL` 與 `S4N_DASHBOARD_ORIGIN` 都是 `https://` 加上 `S4N_DOMAIN`，不要帶路徑，也不要寫埠號。付款通知是 `https://donate.example/api/payments/...`，由 Caddy 轉進 API。`S4N_ENV=production` 與 `S4N_TRUST_PROXY=1` 寫在 Compose 裡，不用放進 `.env`。
+`S4N_PUBLIC_BASE_URL` 與 `S4N_DASHBOARD_ORIGIN` 都是 `https://` 加上 `S4N_DOMAIN`，不要帶路徑，也不要寫埠號。付款通知是 `https://donate.example/api/payments/...`，由 Caddy 轉進 API。`S4N_OVERLAY_ORIGIN` 不用寫進 `.env`。`compose.prod.yaml` 設成 `https://` 加上 `S4N_OVERLAY_HOST`。正式環境若沒有這個值，或它和儀表板來源相同，API 會拒絕啟動。`S4N_ENV=production` 與 `S4N_TRUST_PROXY=1` 寫在 Compose 裡，不用放進 `.env`。
 
 主金鑰要另外抄一份到這台機器以外的地方。沒有它，已經密封的綠界、歐付寶與 Twitch 密文解不開。這個版本沒有換鑰流程。
 
@@ -90,7 +89,7 @@ docker compose -f compose.prod.yaml ps
 curl -fsS https://donate.example/api/health
 ```
 
-健康檢查應看到 `"database":"up"`。接著用瀏覽器打開 `https://donate.example` 做初次設定，再到 `https://overlay.donate.example/?preview=1` 確認疊層頁有出來。OBS 用的網址仍從儀表板的「疊層」頁複製，主機會是 `S4N_OVERLAY_ORIGIN`。
+健康檢查應看到 `"database":"up"`。接著用瀏覽器打開 `https://donate.example` 做初次設定，再到 `https://overlay.donate.example/?preview=1` 確認疊層頁有出來。OBS 用的網址仍從儀表板的「疊層」頁複製，主機是 `https://` 加上 `S4N_OVERLAY_HOST`。
 
 本機想先看 Caddy 怎麼轉，把網域設成 `donate.localhost` 與 `overlay.localhost`，`S4N_TLS_MODE=internal`。Caddy 會發自己的憑證，瀏覽器預設不信任。這只適合檢查，不要拿來收付款。
 

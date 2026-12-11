@@ -7,7 +7,7 @@ import {
   type AlertAppearance,
   type DonationAlert,
 } from "s4n-donate-system-2.0-plugin-alerts";
-import { apiOrigin } from "./api-origin";
+import { apiOrigin, overlayHttpUrl, overlaySocketUrl } from "./api-origin";
 import { noteEvent, readCursor, readSeen } from "./cursor";
 import { overlayStatusLine } from "./status";
 
@@ -158,25 +158,15 @@ function alertStyle(appearance: AlertAppearance): CSSProperties {
 }
 
 function soundUrl(token: string): string {
-  const httpUrl = import.meta.env.VITE_API_URL ?? "http://localhost:8787";
-  const url = new URL(httpUrl);
-  url.pathname = "/api/overlay/alerts/sound";
-  url.search = "";
-  url.hash = "";
-  url.searchParams.set("token", token);
-  return url.toString();
+  return overlayHttpUrl(apiOrigin(), "/api/overlay/alerts/sound", { token });
 }
 
 function socketUrl(token: string, since: string | null): string {
-  const url = new URL(apiOrigin());
-  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-  url.pathname = "/ws/overlay";
-  url.search = "";
-  url.hash = "";
-  url.searchParams.set("token", token);
-  url.searchParams.set("plugin", PLUGIN_ID);
-  if (since !== null) url.searchParams.set("since", since);
-  return url.toString();
+  return overlaySocketUrl(apiOrigin(), {
+    token,
+    plugin: PLUGIN_ID,
+    ...(since !== null ? { since } : {}),
+  });
 }
 
 function readSocketMessage(
