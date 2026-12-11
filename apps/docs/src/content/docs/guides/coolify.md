@@ -164,3 +164,5 @@ Git 上的 Docker Compose 應用程式使用 Compose 裡的 healthcheck，不是
 贊助提醒的音效在 API 容器的 `/data/alert-sounds`，對應的 named volume 是 `s4n_alert_sounds`。**Configuration > Persistent Storage**（Service 的頁面名稱是 **Persistent Storages**）看得到這個掛載，Compose 擁有的欄位在那裡是唯讀的。換容器不會清掉檔案。`pg_dump` 不含這些檔。
 
 要確認檔案還在，用側欄 **Terminal**，在 **Start a terminal session** 選 API 那個容器，列出 `/data/alert-sounds`。要拷出機器時，在伺服器上用 `docker cp`，容器名稱以 `docker ps` 看到的為準。只有資料庫、沒有這個 volume 時，已上傳的提示音會變回靜音，設定頁可以再傳一次。
+
+贊助頁的橫幅、頭像與背景圖在 API 容器的 `/data/donate-assets`，對應的 named volume 是 `s4n_donate_assets`。Coolify 會給它加上資源前綴。**Configuration > Persistent Storage** 看得到這個掛載，換容器不會清掉檔案。`pg_dump` 不含這些圖。要確認時，在同一個終端列出 `/data/donate-assets`。只有資料庫、沒有這個 volume 時，已上傳的圖會消失，設定頁可以再傳一次。見 [贊助頁客製化](/guides/donate-page/)。

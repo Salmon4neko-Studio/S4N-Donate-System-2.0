@@ -144,6 +144,21 @@ docker compose -f compose.prod.yaml cp alert-sounds/. api:/data/alert-sounds/
 
 只有資料庫、沒有這個 volume 時，已上傳的提示音會變回靜音，設定頁可以再傳一次。
 
+贊助頁的橫幅、頭像與背景圖同樣不在資料庫裡。目錄是 `/data/donate-assets`，正式 Compose 的 volume 是 `s4n_prod_donate_assets`。映像裡先建好這個目錄並交給 `node`。換容器不會清掉檔案。`pg_dump` 不含這些圖，要跟提示音分開拷：
+
+```bash
+mkdir -p donate-assets
+docker compose -f compose.prod.yaml cp api:/data/donate-assets/. donate-assets/
+```
+
+還原時先確定 API 沒在寫，再拷回去：
+
+```bash
+docker compose -f compose.prod.yaml cp donate-assets/. api:/data/donate-assets/
+```
+
+只有資料庫、沒有這個 volume 時，已上傳的圖會消失，贊助頁設定可以再傳一次。設定怎麼改見 [贊助頁客製化](/guides/donate-page/)。
+
 ## 日誌
 
 Compose 使用 json-file，每個容器大約保留 5 個 10 MB 檔。

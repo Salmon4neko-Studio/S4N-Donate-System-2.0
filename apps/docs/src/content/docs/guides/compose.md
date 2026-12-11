@@ -28,3 +28,5 @@ Compose 的資料庫密碼是 `s4n_dev_password`。主金鑰若沒有從環境�
 不要把這份 Compose 暴露到網際網路。正式站請改用 [正式環境](/guides/production/)：另一個網域給疊層、Caddy 終止 TLS、資料庫不發布埠，並換成自己的主金鑰。
 
 登入已經接上，細節見 [安全性](/guides/security/)。事件紀錄跟帳本用同一顆 PostgreSQL，多個 API 程序用 `LISTEN`/`NOTIFY` 共用，見 [事件紀錄](/guides/events/)。金鑰輪替，以及多個 API 實例共用的登入限流，仍然沒有。
+
+贊助頁上傳的圖片在 API 的 `/data/donate-assets`，對應 volume `s4n_donate_assets`。這個目錄不進 git。見 [贊助頁客製化](/guides/donate-page/)。

@@ -24,6 +24,8 @@ import { mountOverlaySocket } from "./realtime/overlay-socket.js";
 import { createPrismaOverlayLayoutStore } from "./realtime/prisma-overlay-layout.js";
 import { decorateOverlaySettings, forgetRetiredGoalSetting, publishGoalProgress } from "./realtime/overlay-state.js";
 import { createAlertSoundStore } from "./alerts/sound.js";
+import { createDonateAssetStore } from "./donate/assets.js";
+import { createPrismaDonatePageStore } from "./donate/prisma-store.js";
 import { startEventRetention } from "./realtime/retention.js";
 
 const envCandidates = [
@@ -68,6 +70,11 @@ async function main(): Promise<void> {
     process.env.S4N_ALERT_SOUND_DIR ??
     resolve(process.env.S4N_REPO_ROOT ?? resolve(import.meta.dirname, "../../.."), "data/alert-sounds");
   const alertSounds = createAlertSoundStore(alertSoundDir);
+  const donateAssetDir =
+    process.env.S4N_DONATE_ASSET_DIR ??
+    resolve(process.env.S4N_REPO_ROOT ?? resolve(import.meta.dirname, "../../.."), "data/donate-assets");
+  const donateAssets = createDonateAssetStore(donateAssetDir);
+  const donatePages = createPrismaDonatePageStore(prisma, { min: env.donationMin, max: env.donationMax });
   try {
     await secrets.discard("official.tts");
     await installations.remove("official.tts");
@@ -119,6 +126,8 @@ async function main(): Promise<void> {
     auth,
     layouts: createPrismaOverlayLayoutStore(prisma),
     alertSounds,
+    donatePages,
+    donateAssets,
     eventLog: "postgres",
     eventRetentionDays: env.eventRetentionDays,
     eventChatRetentionHours: env.eventChatRetentionHours,

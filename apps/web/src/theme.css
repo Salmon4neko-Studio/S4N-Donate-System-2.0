@@ -803,11 +803,118 @@ p .ts-text.is-link,
   }
 }
 
+.s4n-donate-card {
+  overflow: hidden;
+}
+
+.s4n-donate-banner,
+.s4n-donate-upload {
+  display: block;
+  width: 100%;
+  max-height: 11rem;
+  object-fit: cover;
+}
+
+.s4n-donate-upload {
+  max-height: 8rem;
+  border-radius: var(--s4n-radius-sm);
+}
+
+.s4n-donate-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--s4n-space-4);
+}
+
+.s4n-donate-avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--s4n-radius-pill);
+  border: 2px solid var(--s4n-color-paper-raised);
+}
+
+.s4n-donate-bio {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.s4n-donate-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative) {
+  --accent-color: var(--s4n-donate-accent);
+  background-color: var(--s4n-donate-accent);
+  border-color: var(--s4n-donate-accent);
+  color: var(--s4n-donate-accent-text);
+}
+
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative) .ts-icon {
+  color: var(--s4n-donate-accent-text);
+}
+
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):hover,
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):focus-visible {
+  --accent-color: var(--s4n-donate-accent);
+  background: var(--s4n-donate-accent);
+  background-color: var(--s4n-donate-accent);
+  border-color: var(--s4n-donate-accent);
+  color: var(--s4n-donate-accent-text);
+  transform: translateY(var(--s4n-lift-button));
+  box-shadow: var(--s4n-shadow-button);
+}
+
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):hover .ts-icon,
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):focus-visible .ts-icon,
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active,
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active .ts-icon {
+  color: var(--s4n-donate-accent-text);
+}
+
+.s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.s4n-donate-accent .ts-button.is-accent.is-loading:not(.is-outlined, .is-ghost)::after {
+  color: var(--s4n-donate-accent-text);
+}
+
+.s4n-donate-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  position: sticky;
+  top: 1rem;
+  padding: var(--s4n-space-4);
+  border-radius: var(--s4n-radius-card);
+  background:
+    radial-gradient(880px 380px at 8% -10%, rgba(242, 133, 0, 0.18), transparent 58%),
+    radial-gradient(640px 280px at 100% 0%, rgba(44, 58, 85, 0.08), transparent 50%),
+    var(--ts-page-background-default);
+}
+
+@media (max-width: 860px) {
+  .s4n-donate-preview {
+    position: static;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .s4n-card:hover,
   .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):hover,
   .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):focus-visible,
-  .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active {
+  .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active,
+  .s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):hover,
+  .s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):focus-visible,
+  .s4n-donate-accent .ts-button.is-accent:not(.is-outlined, .is-ghost, .is-negative):active {
     transform: none;
   }
 }

@@ -19,6 +19,7 @@ model Operator {
   overlayAuthTag     Bytes?
   sessions           Session[]
   overlayLayout      OverlayLayout?
+  donatePage         DonatePage?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 }
@@ -32,6 +33,26 @@ model Session {
   createdAt  DateTime @default(now())
 
   @@index([operatorId])
+}
+
+/// Public donate page copy and appearance for one operator.
+/// A missing row means the built-in title, bio, presets, and the env minimum.
+/// Image bytes live under /data/donate-assets, not in this row.
+model DonatePage {
+  operatorId      String   @id
+  operator        Operator @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  title           String
+  bio             String
+  accentColor     String
+  backgroundKind  String
+  backgroundColor String
+  bannerFile      String?
+  avatarFile      String?
+  backgroundFile  String?
+  socialLinks     Json
+  presetAmounts   Json
+  minAmount       Int
+  updatedAt       DateTime @updatedAt
 }
 
 /// Shared OBS canvas for one operator. Slot rectangles are fractions of the canvas.

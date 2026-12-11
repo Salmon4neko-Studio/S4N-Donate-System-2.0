@@ -1,16 +1,38 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { DonateForm, type DonateMethod } from "@/components/donate/donate-form";
+import { DonateCanvas } from "@/components/donate/donate-frame";
 import { Note } from "@/components/fields";
-import { PublicPage } from "@/components/public-page";
 import { ApiError, api } from "@/lib/api";
+import {
+  DEFAULT_ACCENT,
+  DEFAULT_DONATE_BIO,
+  DEFAULT_DONATE_TITLE,
+  DEFAULT_PRESETS,
+  accentForeground,
+  type DonateLook,
+  type SocialLink,
+} from "@/lib/donate-page";
 import { saveCheckout } from "@/lib/payment";
+
+interface DonatePagePayload {
+  title: string;
+  bio: string;
+  accentColor: string;
+  accentText: "#ffffff" | "#1a1512";
+  background: DonateLook["background"];
+  bannerUrl: string | null;
+  avatarUrl: string | null;
+  socialLinks: SocialLink[];
+  presetAmounts: number[];
+}
 
 interface DonateOptions {
   currency: "TWD";
   minAmount: number;
   maxAmount: number;
   methods: DonateMethod[];
+  page?: DonatePagePayload;
 }
 
 interface CheckoutResponse {
@@ -79,18 +101,17 @@ export function DonatePage() {
     }
   }
 
+  const look = options === null ? null : lookFromOptions(options);
+
   return (
-    <PublicPage
-      kicker="贊助"
-      title="送給這位創作者"
-      lede="選擇付款方式後，會先在伺服器建立訂單，再前往綠界或歐付寶。信用卡會立刻請款；ATM、超商代碼與超商條碼會先取得繳費資訊。顯示名稱和留言只當文字保存，不會送給金流。"
-    >
+    <DonateCanvas look={look ?? fallbackLook()} variant="page">
       {loadError ? <Note tone="danger">無法連上核心 API。</Note> : null}
       {options === null && !loadError ? <p className="ts-text is-description">正在讀取付款方式…</p> : null}
       {options !== null ? (
         <DonateForm
           min={options.minAmount}
           max={options.maxAmount}
+          presets={options.page?.presetAmounts ?? DEFAULT_PRESETS}
           methods={options.methods}
           amount={amount}
           pluginId={pluginId}
@@ -105,15 +126,50 @@ export function DonatePage() {
           onSubmit={onSubmit}
         />
       ) : null}
-    </PublicPage>
+    </DonateCanvas>
   );
+}
+
+function lookFromOptions(options: DonateOptions): DonateLook {
+  const page = options.page;
+  if (page === undefined) return fallbackLook();
+  return {
+    title: page.title,
+    bio: page.bio,
+    accentColor: page.accentColor,
+    accentText: page.accentText,
+    background: page.background,
+    bannerUrl: page.bannerUrl,
+    avatarUrl: page.avatarUrl,
+    socialLinks: page.socialLinks,
+  };
+}
+
+function fallbackLook(): DonateLook {
+  return {
+    title: DEFAULT_DONATE_TITLE,
+    bio: DEFAULT_DONATE_BIO,
+    accentColor: DEFAULT_ACCENT,
+    accentText: accentForeground(DEFAULT_ACCENT),
+    background: { kind: "theme" },
+    bannerUrl: null,
+    avatarUrl: null,
+    socialLinks: [],
+  };
 }
 
 function donateError(error: unknown): string {
   if (!(error instanceof ApiError) || error.status === 0) return "無法連上核心 API。";
+  if (error.status === 422 && isMessageBody(error.body)) return error.body.message;
   if (error.status === 422 && isIssueBody(error.body)) return `這筆資料不完整：${error.body.issues.join("、")}`;
   if (error.status === 422) return "這個付款方式還沒有開放。";
   return "訂單沒有建立。";
+}
+
+function isMessageBody(value: unknown): value is { message: string } {
+  if (typeof value !== "object" || value === null || !("message" in value)) return false;
+  const message = value.message;
+  return typeof message === "string" && message.length > 0 && message.length <= 200;
 }
 
 function isIssueBody(value: unknown): value is { issues: string[] } {
