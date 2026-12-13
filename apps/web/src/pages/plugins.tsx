@@ -101,7 +101,7 @@ export function PluginsPage() {
         <p className="s4n-kicker">外掛</p>
         <h1 className="ts-header is-huge">已安裝的外掛</h1>
         <p className="ts-text is-description s4n-lede">
-          這裡只啟用、停用，以及填寫密文。密文只會顯示已設定或未設定。其餘設定在側欄的外掛選單，而且只列出目前啟用的項目。
+          這裡啟用、停用、更新或移除外掛。各項設定在自己的設定頁。加密欄位會加密儲存，畫面只顯示已設定或未設定。
         </p>
       </header>
       {updates > 0 ? <Note>{updates} 個外掛有更新。釘選中的版本不會被換掉。</Note> : null}

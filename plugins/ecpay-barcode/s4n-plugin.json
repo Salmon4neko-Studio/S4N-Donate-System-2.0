@@ -3,7 +3,7 @@
   "name": "綠界超商條碼",
   "version": "0.1.0",
   "api": "0.1",
-  "description": "官方綠界超商條碼。取號後待繳費，付款通知才入帳。商店代號與金鑰只以密文保存。",
+  "description": "官方綠界超商條碼。取號後待繳費，付款通知才入帳。商店代號與金鑰會加密儲存，畫面只顯示已設定或未設定。",
   "kind": [
     "payment"
   ],
@@ -28,19 +28,19 @@
       "merchantId": {
         "type": "string",
         "title": "商店代號 MerchantID",
-        "description": "綠界商店代號。只會存成密文。",
+        "description": "綠界商店代號。會加密儲存，畫面只顯示已設定或未設定。",
         "x-s4n-secret": true
       },
       "hashKey": {
         "type": "string",
         "title": "HashKey",
-        "description": "綠界 HashKey。只會存成密文。",
+        "description": "綠界 HashKey。會加密儲存，畫面只顯示已設定或未設定。",
         "x-s4n-secret": true
       },
       "hashIv": {
         "type": "string",
         "title": "HashIV",
-        "description": "綠界 HashIV。只會存成密文。",
+        "description": "綠界 HashIV。會加密儲存，畫面只顯示已設定或未設定。",
         "x-s4n-secret": true
       },
       "environment": {

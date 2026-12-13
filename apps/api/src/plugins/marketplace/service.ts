@@ -4,7 +4,7 @@ import type { CoreBus } from "../../realtime/bus.js";
 import type { InstallationRecord, InstallationStore } from "../installations.js";
 import type { SecretStore } from "../settings.js";
 import { createBundledLoader, PluginLoadError, type PackageSpec, type PluginLoader } from "./loader.js";
-import { readBundledManifest } from "./packages.js";
+import { BUNDLED_PLUGIN_FILES, readBundledManifest, readBundledPlugin } from "./packages.js";
 import {
   compareVersions,
   installDecision,
@@ -321,6 +321,102 @@ export class MarketplaceService {
           permissions: existing.permissions.length > 0 ? existing.permissions : [...entry.permissions],
         });
       }
+    }
+    await this.ensureBundledRecords();
+    await this.applySafeOfficialUpdates();
+  }
+
+  /**
+   * Official plugins ship inside this process. A stale signed index (manifest
+   * edited, not yet re-signed) must not hide them. A missing row becomes a
+   * disabled record from the file on disk. The signed digest is not copied
+   * onto that row; version bumps still require a matching signature.
+   */
+  private async ensureBundledRecords(): Promise<void> {
+    for (const pluginId of Object.keys(BUNDLED_PLUGIN_FILES)) {
+      const existing = await this.deps.installations.get(pluginId);
+      if (existing !== null) continue;
+      let bundled: { version: string; permissions: string[] };
+      try {
+        bundled = readBundledPlugin(pluginId);
+      } catch {
+        continue;
+      }
+      await this.deps.installations.save({
+        id: pluginId,
+        enabled: false,
+        installed: true,
+        version: bundled.version,
+        pinned: false,
+        source: "official",
+        sha256: "",
+        previousVersion: null,
+        previousSha256: null,
+        permissions: bundled.permissions,
+      });
+    }
+  }
+
+  /** Bump official installs when the signed index is newer and adds no permission. */
+  private async applySafeOfficialUpdates(): Promise<void> {
+    for (const entry of this.entries) {
+      if (entry.source !== "official" || !entry.official) continue;
+      let bundled: { version: string; digest: string };
+      try {
+        bundled = readBundledManifest(entry.id);
+      } catch {
+        continue;
+      }
+      if (bundled.digest !== entry.sha256 || bundled.version !== entry.version) continue;
+      const existing = await this.deps.installations.get(entry.id);
+      if (existing === null || !existing.installed || existing.pinned) continue;
+      if (compareVersions(entry.version, existing.version) <= 0) continue;
+      const added = addedPermissions(existing, entry);
+      if (added.length > 0) continue;
+      const removed = permissionDiff(existing.permissions, entry.permissions).removed;
+      const next: InstallationRecord = {
+        ...existing,
+        version: entry.version,
+        sha256: entry.sha256,
+        previousVersion: existing.version,
+        previousSha256: existing.sha256 === "" ? null : existing.sha256,
+        permissions: [...entry.permissions],
+        source: entry.source,
+      };
+      await this.deps.installations.save(next);
+      const decision = installDecision(entry, entry.source);
+      if (decision.allow && decision.runtime === "bundled") {
+        const spec = specOf(entry);
+        try {
+          await this.stage(spec);
+          await this.deps.loader.start(spec);
+        } catch {
+          await this.deps.installations.save(existing);
+          await this.audit({
+            action: "rollback",
+            pluginId: entry.id,
+            version: existing.version,
+            previousVersion: entry.version,
+            permissions: existing.permissions,
+            added: [],
+            removed: [],
+            source: existing.source,
+            dataKept: null,
+          });
+          continue;
+        }
+      }
+      await this.audit({
+        action: "update",
+        pluginId: entry.id,
+        version: entry.version,
+        previousVersion: existing.version,
+        permissions: entry.permissions,
+        added,
+        removed,
+        source: entry.source,
+        dataKept: null,
+      });
     }
   }
 

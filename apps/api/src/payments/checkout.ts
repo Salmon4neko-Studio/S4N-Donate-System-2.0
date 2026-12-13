@@ -1,7 +1,8 @@
 import { PaymentConfigError, PaymentNotImplemented } from "s4n-donate-system-2.0-plugin-sdk";
 import type { CoreBus } from "../realtime/bus.js";
-import { decryptPluginSecrets } from "../plugins/secrets.js";
 import type { SecretStore } from "../plugins/settings.js";
+import { readPaymentMaterial } from "./provider-credentials.js";
+import type { PaymentProviderStore } from "./provider-store.js";
 import type { LoadedPlugin, PaymentRegistry } from "../plugins/catalog.js";
 import type { InstallationStore } from "../plugins/installations.js";
 import type { Ledger } from "./ledger.js";
@@ -19,6 +20,7 @@ export async function createDonationCheckout(options: {
   catalog: readonly LoadedPlugin[];
   providers: PaymentRegistry;
   secrets: SecretStore;
+  providerStore: PaymentProviderStore;
   installations: InstallationStore;
   ledger: Ledger;
   bus: CoreBus;
@@ -38,7 +40,13 @@ export async function createDonationCheckout(options: {
 
   let ready = false;
   try {
-    ready = await paymentMethodReady(plugin, options.installations, options.secrets);
+    ready = await paymentMethodReady(
+      plugin,
+      options.installations,
+      options.secrets,
+      options.providerStore,
+      options.masterKey,
+    );
   } catch {
     return { status: 503, body: { error: "provider_unavailable" } };
   }
@@ -47,10 +55,12 @@ export async function createDonationCheckout(options: {
   let secrets: Record<string, string> = {};
   let settings: Record<string, string | number | boolean> = {};
   try {
-    [secrets, settings] = await Promise.all([
-      decryptPluginSecrets(provider.pluginId, options.secrets, options.masterKey),
-      options.secrets.readPublicSettings(provider.pluginId),
-    ]);
+    ({ secrets, settings } = await readPaymentMaterial(
+      provider.pluginId,
+      options.secrets,
+      options.providerStore,
+      options.masterKey,
+    ));
   } catch {
     return { status: 503, body: { error: "secrets_unavailable" } };
   }

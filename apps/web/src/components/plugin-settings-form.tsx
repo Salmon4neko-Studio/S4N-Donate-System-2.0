@@ -226,7 +226,7 @@ export function PluginSettingsForm({
           <span className="ts-icon is-check-icon" aria-hidden="true" />
           {pending ? "儲存中…" : "儲存設定"}
         </button>
-        {saved ? <p className="ts-text">{scope === "secret" ? "已儲存。密文不會再顯示。" : "已儲存。"}</p> : null}
+        {saved ? <p className="ts-text">{scope === "secret" ? "已儲存。內容不會再顯示。" : "已儲存。"}</p> : null}
         {error ? <Note tone="danger">{error}</Note> : null}
       </div>
     </form>
@@ -234,12 +234,13 @@ export function PluginSettingsForm({
 }
 
 function secretHint(description: string | null): string {
-  const status = "畫面只顯示已設定或未設定";
+  const status = "會加密儲存，畫面只顯示已設定或未設定";
   const text = description?.trim().replace(/[。．\s]+$/u, "") ?? "";
-  if (text === "") return `只會存成密文，${status}。`;
-  if (text.includes("已設定") || text.includes("未設定")) return `${text}。`;
-  if (text.endsWith("只會存成密文")) return `${text}，${status}。`;
-  return `${text}。只會存成密文，${status}。`;
+  if (text === "") return `${status}。`;
+  if (text.includes("已設定") || text.includes("未設定") || text.includes("加密儲存")) {
+    return text.endsWith("。") ? text : `${text}。`;
+  }
+  return `${text}。${status}。`;
 }
 
 function toDatetimeLocal(value: string): string {

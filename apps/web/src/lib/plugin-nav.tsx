@@ -51,7 +51,28 @@ export function usePluginNav(): PluginNavState {
   return value;
 }
 
-/** Enabled plugins that have ordinary settings or an overlay. */
+export const CHAT_SETTINGS_PATH = "/plugins/official.chat-overlay/settings";
+export const PAYMENT_SETTINGS_PATH = "/plugins/payments";
+
+/** Enabled plugins that still have their own settings page. */
 export function pluginSettingsNavItems(plugins: readonly PluginSummary[]): PluginSummary[] {
-  return plugins.filter((plugin) => plugin.enabled && plugin.settingsNav);
+  return plugins.filter(
+    (plugin) =>
+      plugin.enabled &&
+      plugin.settingsNav &&
+      plugin.paymentProvider === null &&
+      !plugin.chatSource &&
+      plugin.id !== "official.chat-overlay",
+  );
+}
+
+/** The chat page stays in the sidebar when the overlay or any chat source is on. */
+export function chatSettingsVisible(plugins: readonly PluginSummary[]): boolean {
+  return plugins.some((plugin) => plugin.enabled && (plugin.id === "official.chat-overlay" || plugin.chatSource));
+}
+
+export function settingsDestination(plugin: PluginSummary): { to: string; label: string } {
+  if (plugin.paymentProvider !== null) return { to: PAYMENT_SETTINGS_PATH, label: "前往金流設定" };
+  if (plugin.chatSource) return { to: CHAT_SETTINGS_PATH, label: "設定" };
+  return { to: `/plugins/${encodeURIComponent(plugin.id)}/settings`, label: "設定" };
 }

@@ -258,17 +258,6 @@ export function OverlayPreviewPanel({
               畫布 {width}×{height}。拖曳區塊後按儲存位置，疊層才會改過去。
             </p>
           )}
-          <div className="s4n-choices">
-            <button
-              type="button"
-              className={buttonClass({ tone: "accent", size: "small", icon: "start", loading: saving })}
-              disabled={saving || canvasError !== null}
-              onClick={onSave}
-            >
-              <span className="ts-icon is-check-icon" aria-hidden="true" />
-              {saving ? "儲存中…" : "儲存位置"}
-            </button>
-          </div>
         </div>
 
         <div className="s4n-stack">
@@ -363,6 +352,17 @@ export function OverlayPreviewPanel({
               </div>
             ))}
           </div>
+        </div>
+        <div className="s4n-stage-save">
+          <button
+            type="button"
+            className={buttonClass({ tone: "accent", size: "small", icon: "start", loading: saving })}
+            disabled={saving || canvasError !== null}
+            onClick={onSave}
+          >
+            <span className="ts-icon is-check-icon" aria-hidden="true" />
+            {saving ? "儲存中…" : "儲存位置"}
+          </button>
         </div>
 
         <form onSubmit={onTest} className="ts-grid is-2-columns s4n-form-grid">

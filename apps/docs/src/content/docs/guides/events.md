@@ -16,7 +16,7 @@ description: PostgreSQL 裡的事件紀錄、重連補送、保留期限，以�
 | `sequence` | `BIGSERIAL`。單調遞增，刪除之後也不會重用。客戶端把它當成「我看到哪裡」 |
 | `eventId` | 事件自己的 id。同一則可能送達超過一次，客戶端用它排除重複 |
 | `type` | 例如 `s4n.donation.succeeded`、`s4n.chat.message` |
-| `payload` | JSON。不得含金鑰、權杖、密文或主金鑰 |
+| `payload` | JSON。不得含金鑰、權杖、加密欄位或主金鑰 |
 | `createdAt` | 寫入時間。保留期限用這個欄位 |
 | `donationId` | 只有 `s4n.donation.*` 會填。同一筆贊助、同一種事件只留一列。它不是帳本的外鍵 |
 

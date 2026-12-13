@@ -49,6 +49,7 @@ Coolify 的代理（Traefik 或 Caddy）終止 TLS。我們的 Caddy 不發布�
 | `POSTGRES_DB` | 否 | 不設則 `s4n` |
 | `S4N_IMAGE_TAG` | 否 | 不設則 `latest`。也可以是完整 git sha 或 `v1.2.3` |
 | `S4N_BACKUP_RETENTION` | 否 | 內建 backup 留下的份數。不設則 `14` |
+| `S4N_UPDATE_CHECK` | 否 | 設成 `0` 才關掉 GitHub 發行版檢查。不設會在啟動、每 6 小時，以及儀表板「檢查更新」時詢問。有新版本時工作台顯示通知，請在 Coolify 重新部署 |
 | `S4N_DOCS_HOST` | 否 | 文件站主機名。還要設 `COMPOSE_PROFILES=docs` |
 | `COMPOSE_PROFILES` | 否 | 只有要文件站時設成 `docs` |
 
@@ -58,7 +59,7 @@ Coolify 的代理（Traefik 或 Caddy）終止 TLS。我們的 Caddy 不發布�
 openssl rand -base64 32
 ```
 
-全零的開發金鑰在正式環境會被拒絕。沒有這把鑰匙，已經密封的綠界、歐付寶與 Twitch 密文解不開。這個版本沒有換鑰。
+全零的開發金鑰在正式環境會被拒絕。沒有這把鑰匙，已經密封的綠界、歐付寶與 Twitch 的加密欄位解不開。這個版本沒有換鑰。
 
 不要用 `SERVICE_BASE64_*` 或 `SERVICE_BASE64_32_*` 自動產生主金鑰。Coolify 文件寫明那個值名叫 Base64，其實是隨機英數字，不是 Base64，解出來也不會是 32 位元組。`SERVICE_REALBASE64_32_*` 才是 32 個隨機位元組再做 Base64，長度是對的，仍然不要用：鑰匙會先出現在 Coolify 裡，很容易在抄下來之前就已經拿去密封設定。
 
@@ -79,7 +80,7 @@ openssl rand -base64 32
 
 # 必填。標準 Base64，解出來剛好 32 位元組。在自己的電腦執行後，把輸出貼進 Coolify：
 #   openssl rand -base64 32
-# 再抄一份放在 Coolify 和這台伺服器以外。沒有它，已密封的綠界、歐付寶與 Twitch 密文解不開。這個版本沒有換鑰。
+# 再抄一份放在 Coolify 和這台伺服器以外。沒有它，已密封的綠界、歐付寶與 Twitch 的加密欄位解不開。這個版本沒有換鑰。
 # 不要用 SERVICE_BASE64_*。Coolify 文件寫明那是隨機英數字，不是 Base64，長度也不會是 32 位元組。
 # SERVICE_REALBASE64_32_* 雖是 32 個隨機位元組再做 Base64，仍不要靠它自動產生，免得鑰匙只留在 Coolify。
 # S4N_MASTER_KEY=

@@ -165,7 +165,9 @@ export function DonateSettingsPage() {
                 <h2 className="ts-header">頁首橫幅與頭像</h2>
                 <Hint>PNG、JPEG 或 WebP。橫幅最大 5 MB，頭像最大 2 MB。不接受 SVG 與 GIF。上傳後立刻換上，也可以移除。</Hint>
                 <ImageSlot
+                  kind="banner"
                   label="橫幅"
+                  hint="橫幅建議 1500×500。"
                   url={draft.bannerUrl}
                   pending={uploading === "banner"}
                   disabled={busy}
@@ -173,7 +175,9 @@ export function DonateSettingsPage() {
                   onRemove={() => void remove("banner")}
                 />
                 <ImageSlot
+                  kind="avatar"
                   label="頭像"
+                  hint="頭像建議正方形 512×512 以上。"
                   url={draft.avatarUrl}
                   pending={uploading === "avatar"}
                   disabled={busy}
@@ -230,7 +234,9 @@ export function DonateSettingsPage() {
                 ) : null}
                 {draft.backgroundKind === "image" ? (
                   <ImageSlot
+                    kind="background"
                     label="背景圖"
+                    hint="背景建議 1920×1080。"
                     url={draft.backgroundUrl}
                     pending={uploading === "background"}
                     disabled={busy}
@@ -418,14 +424,18 @@ function BackgroundChoice({
 }
 
 function ImageSlot({
+  kind,
   label,
+  hint,
   url,
   pending,
   disabled,
   onFile,
   onRemove,
 }: {
+  kind: "avatar" | "banner" | "background";
   label: string;
+  hint: string;
   url: string | null;
   pending: boolean;
   disabled: boolean;
@@ -443,7 +453,7 @@ function ImageSlot({
   return (
     <div className="s4n-fields">
       <p className="ts-text is-label">{label}</p>
-      {url ? <img className="s4n-donate-upload" src={url} alt="" /> : <p className="ts-text is-description">尚未上傳。</p>}
+      {url ? <img className={`s4n-donate-upload is-${kind}`} src={url} alt="" /> : <p className="ts-text is-description">尚未上傳。</p>}
       <div className="s4n-choices">
         <input ref={inputRef} className="s4n-file-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={pick} />
         <button type="button" className={buttonClass({ tone: "accent", loading: pending })} disabled={disabled} onClick={() => inputRef.current?.click()}>
@@ -453,6 +463,7 @@ function ImageSlot({
           移除
         </button>
       </div>
+      <p className="ts-text is-description is-small">{hint}</p>
     </div>
   );
 }

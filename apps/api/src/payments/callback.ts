@@ -1,7 +1,8 @@
 import type { PaymentProvider } from "s4n-donate-system-2.0-plugin-sdk";
 import type { CoreBus } from "../realtime/bus.js";
-import { decryptPluginSecrets } from "../plugins/secrets.js";
 import type { SecretStore } from "../plugins/settings.js";
+import { readPaymentMaterial } from "./provider-credentials.js";
+import type { PaymentProviderStore } from "./provider-store.js";
 import type { LoadedPlugin, PaymentRegistry } from "../plugins/catalog.js";
 import { decideVerifiedPayment, type Ledger, type LedgerOrder } from "./ledger.js";
 import { noticeFromForm } from "./notice.js";
@@ -31,6 +32,7 @@ export async function handlePaymentCallback(options: {
   catalog: readonly LoadedPlugin[];
   providers: PaymentRegistry;
   secrets: SecretStore;
+  providerStore: PaymentProviderStore;
   ledger: Ledger;
   bus: CoreBus;
   masterKey: Buffer;
@@ -46,6 +48,7 @@ export async function settlePaymentNotification(options: {
   catalog: readonly LoadedPlugin[];
   providers: PaymentRegistry;
   secrets: SecretStore;
+  providerStore: PaymentProviderStore;
   ledger: Ledger;
   bus: CoreBus;
   masterKey: Buffer;
@@ -62,10 +65,12 @@ export async function settlePaymentNotification(options: {
   let settings: Record<string, string | number | boolean> = {};
   let secretsFailed = false;
   try {
-    [decrypted, settings] = await Promise.all([
-      decryptPluginSecrets(options.pluginId, options.secrets, options.masterKey),
-      options.secrets.readPublicSettings(options.pluginId),
-    ]);
+    ({ secrets: decrypted, settings } = await readPaymentMaterial(
+      options.pluginId,
+      options.secrets,
+      options.providerStore,
+      options.masterKey,
+    ));
   } catch {
     secretsFailed = true;
   }

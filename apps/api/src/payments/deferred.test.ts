@@ -351,7 +351,7 @@ test("expiry queries first and does not expire when the provider is down", async
   providers.register(stub("official.ecpay-atm", "unpaid"));
   providers.register(stub("official.opay-atm", "paid"));
   providers.register(stub("official.ecpay-cvs", "down"));
-  const { bus, secrets, masterKey } = createTestApp({ ledger, providers });
+  const { bus, secrets, providerStore, masterKey } = createTestApp({ ledger, providers });
   const events: AnyS4nEvent[] = [];
   bus.subscribe((event) => events.push(event));
   const result = await expireDueOrders({
@@ -359,6 +359,7 @@ test("expiry queries first and does not expire when the provider is down", async
     ledger,
     providers,
     secrets,
+    providerStore,
     bus,
     masterKey,
   });

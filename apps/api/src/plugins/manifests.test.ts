@@ -13,6 +13,7 @@ import { manifest as goals } from "s4n-donate-system-2.0-plugin-goals";
 import { manifest as opay } from "s4n-donate-system-2.0-plugin-opay";
 import { manifest as opayAtm } from "s4n-donate-system-2.0-plugin-opay-atm";
 import { manifest as opayCvs } from "s4n-donate-system-2.0-plugin-opay-cvs";
+import { manifest as opayBarcode } from "s4n-donate-system-2.0-plugin-opay-barcode";
 import { manifest as ticker } from "s4n-donate-system-2.0-plugin-ticker";
 import { manifest as twitchChat } from "s4n-donate-system-2.0-plugin-twitch-chat";
 import { hasPluginSettingsNav, parseManifest, publicFieldKeys, secretFieldKeys } from "s4n-donate-system-2.0-plugin-sdk";
@@ -28,6 +29,7 @@ const manifests = [
   ["opay", opay],
   ["opay-atm", opayAtm],
   ["opay-cvs", opayCvs],
+  ["opay-barcode", opayBarcode],
   ["alerts", alerts],
   ["chat-overlay", chatOverlay],
   ["twitch-chat", twitchChat],
@@ -45,7 +47,7 @@ test("s4n-plugin.json matches the typed manifest", () => {
 });
 
 test("ECPay and O'Pay declare secret merchant fields and the other plugins do not", () => {
-  for (const manifest of [ecpay, ecpayAtm, ecpayCvs, ecpayBarcode, opay, opayAtm, opayCvs]) {
+  for (const manifest of [ecpay, ecpayAtm, ecpayCvs, ecpayBarcode, opay, opayAtm, opayCvs, opayBarcode]) {
     const secrets = secretFieldKeys(manifest.settingsSchema);
     assert.deepEqual(secrets.sort(), ["hashIv", "hashKey", "merchantId"]);
     assert.deepEqual(publicFieldKeys(manifest.settingsSchema), ["environment"]);
@@ -69,7 +71,7 @@ test("ECPay and O'Pay declare secret merchant fields and the other plugins do no
   assert.equal(alerts.version, "0.3.0");
   const secretOnly = parseManifest({
     id: "official.secret-only",
-    name: "只有密文",
+    name: "只有加密欄位",
     version: "0.0.0",
     api: "0.1",
     kind: ["connector"],
@@ -107,15 +109,11 @@ test("chat manifests keep display defaults and do not publish secret defaults", 
 
 test("the official catalog loads one provider per payment method and the twitch source", () => {
   const catalog = createOfficialCatalog();
-  assert.equal(catalog.length, 12);
+  assert.equal(catalog.length, 13);
   assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.tts"), false);
   assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.chat-overlay" && plugin.createChatSource === undefined), true);
   assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.twitch-chat" && plugin.createChatSource !== undefined), true);
-  const parked = parseManifest(
-    JSON.parse(readFileSync(resolve(root, "plugins", "opay-barcode", "s4n-plugin.json"), "utf8")),
-  );
-  assert.equal(parked.id, "official.opay-barcode");
-  assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.opay-barcode"), false);
+  assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.opay-barcode" && plugin.createProvider !== undefined), true);
   assert.deepEqual(createPaymentRegistry(catalog).ids().sort(), [
     "official.ecpay",
     "official.ecpay-atm",
@@ -123,6 +121,7 @@ test("the official catalog loads one provider per payment method and the twitch 
     "official.ecpay-cvs",
     "official.opay",
     "official.opay-atm",
+    "official.opay-barcode",
     "official.opay-cvs",
   ]);
 });

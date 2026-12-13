@@ -15,7 +15,12 @@ import type { DonationState, Ledger } from "./payments/ledger.js";
 import { settlePaymentInfo } from "./payments/payment-info.js";
 import { validateDonationRequest } from "./payments/plan.js";
 import { paymentMethodReady } from "./payments/readiness.js";
+import { migratePaymentProviderCredentials } from "./payments/provider-credentials.js";
+import { paymentProviderId } from "./payments/provider-ids.js";
+import type { PaymentProviderStore } from "./payments/provider-store.js";
+import { registerPaymentProviderRoutes } from "./payments/provider-routes.js";
 import { reconcileDonation } from "./payments/reconcile.js";
+import type { ReleaseChecker } from "./updates/release-check.js";
 import { isTradeNo } from "./payments/trade-no.js";
 import { hasPluginSettingsNav, isSecretField } from "s4n-donate-system-2.0-plugin-sdk";
 import type { LoadedPlugin, PaymentRegistry } from "./plugins/catalog.js";
@@ -58,8 +63,10 @@ export interface AppDeps {
   catalog: readonly LoadedPlugin[];
   providers: PaymentRegistry;
   secrets: SecretStore;
+  providerStore: PaymentProviderStore;
   installations: InstallationStore;
   marketplace: MarketplaceService;
+  releaseCheck: ReleaseChecker;
   ledger: Ledger;
   bus: CoreBus;
   auth: AuthService;
@@ -172,6 +179,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
           enabled: enabled.has(plugin.manifest.id),
           settingsFields: describeFields(plugin),
           settingsNav: hasPluginSettingsNav(plugin.manifest),
+          ...pluginFlags(plugin),
           category: null,
           author: null,
           latestVersion: plugin.manifest.version,
@@ -209,6 +217,8 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
         enabled: listing.enabled,
         settingsFields: [],
         settingsNav: listing.kind.includes("overlay"),
+        chatSource: listing.category === "chat-source",
+        paymentProvider: paymentProviderId(listing.id),
         category: listing.category,
         author: listing.author,
         latestVersion: listing.version,
@@ -228,7 +238,29 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
     catalog: deps.catalog,
     installations: deps.installations,
     trustProxy,
+    refreshCoreUpdate: () => deps.releaseCheck.refresh(),
     ...(deps.onPluginsChanged !== undefined ? { onPluginsChanged: deps.onPluginsChanged } : {}),
+  });
+
+  app.get("/api/system/update", session, (c) => {
+    const notice = deps.releaseCheck.notice();
+    return c.json({
+      enabled: deps.releaseCheck.enabled,
+      current: deps.releaseCheck.current(),
+      latest: notice?.latest ?? null,
+      htmlUrl: notice?.htmlUrl ?? null,
+    });
+  });
+
+  registerPaymentProviderRoutes(app, {
+    session,
+    guard,
+    caller,
+    catalog: deps.catalog,
+    installations: deps.installations,
+    secrets: deps.secrets,
+    providerStore: deps.providerStore,
+    masterKey: deps.masterKey,
   });
 
   app.get("/api/plugins/:id/settings", session, async (c) => {
@@ -293,6 +325,13 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
           masterKey: deps.masterKey,
           values: body.value.values,
         });
+        if (paymentProviderId(plugin.manifest.id) !== null) {
+          await migratePaymentProviderCredentials({
+            secrets: deps.secrets,
+            providerStore: deps.providerStore,
+            masterKey: deps.masterKey,
+          });
+        }
         deps.onPluginsChanged?.(plugin.manifest.id);
         return c.json({ pluginId: plugin.manifest.id, ...splitRedactedFields(fields) });
       } catch (error) {
@@ -365,7 +404,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
       const methods = [];
       for (const plugin of deps.catalog) {
         if (!plugin.manifest.kind.includes("payment")) continue;
-        if (!(await paymentMethodReady(plugin, deps.installations, deps.secrets))) continue;
+        if (!(await paymentMethodReady(plugin, deps.installations, deps.secrets, deps.providerStore, deps.masterKey))) continue;
         methods.push({ id: plugin.manifest.id, name: plugin.manifest.name });
       }
       return c.json({
@@ -429,6 +468,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
         catalog: deps.catalog,
         providers: deps.providers,
         secrets: deps.secrets,
+        providerStore: deps.providerStore,
         installations: deps.installations,
         ledger: deps.ledger,
         bus: deps.bus,
@@ -563,6 +603,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
         catalog: deps.catalog,
         providers: deps.providers,
         secrets: deps.secrets,
+        providerStore: deps.providerStore,
         ledger: deps.ledger,
         bus: deps.bus,
         masterKey: deps.masterKey,
@@ -589,6 +630,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
         catalog: deps.catalog,
         providers: deps.providers,
         secrets: deps.secrets,
+        providerStore: deps.providerStore,
         ledger: deps.ledger,
         bus: deps.bus,
         masterKey: deps.masterKey,
@@ -625,6 +667,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
         catalog: deps.catalog,
         providers: deps.providers,
         secrets: deps.secrets,
+        providerStore: deps.providerStore,
         ledger: deps.ledger,
         bus: deps.bus,
         masterKey: deps.masterKey,
@@ -655,6 +698,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
         catalog: deps.catalog,
         providers: deps.providers,
         secrets: deps.secrets,
+        providerStore: deps.providerStore,
         ledger: deps.ledger,
         bus: deps.bus,
         masterKey: deps.masterKey,
@@ -686,6 +730,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
         orderId: body.value.orderId,
         providers: deps.providers,
         secrets: deps.secrets,
+        providerStore: deps.providerStore,
         ledger: deps.ledger,
         bus: deps.bus,
         masterKey: deps.masterKey,
@@ -788,6 +833,7 @@ function pluginSummary(
     enabled: listing.enabled,
     settingsFields: describeFields(plugin),
     settingsNav: hasPluginSettingsNav(plugin.manifest),
+    ...pluginFlags(plugin),
     category: listing.category,
     author: listing.author,
     latestVersion: listing.version,
@@ -821,5 +867,15 @@ function describeFields(plugin: LoadedPlugin) {
 
 function findPlugin(catalog: readonly LoadedPlugin[], id: string): LoadedPlugin | undefined {
   return catalog.find((plugin) => plugin.manifest.id === id);
+}
+
+function pluginFlags(plugin: LoadedPlugin): {
+  chatSource: boolean;
+  paymentProvider: ReturnType<typeof paymentProviderId>;
+} {
+  return {
+    chatSource: plugin.createChatSource !== undefined,
+    paymentProvider: paymentProviderId(plugin.manifest.id),
+  };
 }
 

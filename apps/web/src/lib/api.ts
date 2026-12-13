@@ -76,6 +76,10 @@ export interface PluginSummary {
   settingsFields: PluginField[];
   /** Enabled plugins with this flag appear under the sidebar 「外掛」 group. */
   settingsNav: boolean;
+  /** Platform chat connector. Its settings live on the chat-overlay page. */
+  chatSource: boolean;
+  /** Set for payment methods. Credentials live on the provider page. */
+  paymentProvider: "ecpay" | "opay" | null;
   category: string | null;
   author: string | null;
   latestVersion: string;
@@ -124,6 +128,29 @@ export interface MarketplaceResponse {
   checkedAt: string | null;
   verified: boolean;
   plugins: MarketplaceListing[];
+}
+
+export interface CoreUpdate {
+  enabled: boolean;
+  current: string;
+  latest: string | null;
+  htmlUrl: string | null;
+}
+
+export interface PaymentProviderMethod {
+  id: string;
+  name: string;
+  label: string;
+  enabled: boolean;
+  installed: boolean;
+}
+
+export interface PaymentProviderState {
+  id: "ecpay" | "opay";
+  name: string;
+  environment: "stage" | "production" | null;
+  credentials: { merchantId: boolean; hashKey: boolean; hashIv: boolean };
+  methods: PaymentProviderMethod[];
 }
 
 export interface SettingsFieldState extends PluginField {

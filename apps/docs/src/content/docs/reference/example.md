@@ -1,6 +1,6 @@
 ---
 title: 範例外掛
-description: 一份社群疊層清單，以及官方綠界清單的密文欄位。
+description: 一份社群疊層清單，以及官方綠界清單的加密欄位。
 ---
 
 可編譯、可測試的社群範例是 `plugins/example-thanks`（`s4n-donate-system-2.0-plugin-example-thanks`）。它只有疊層與儀表板設定，沒有密鑰，也沒有付款，而且沒有放進官方目錄。做法見 [外掛開發](/guides/plugin-dev/)。清單如下。
@@ -37,7 +37,7 @@ description: 一份社群疊層清單，以及官方綠界清單的密文欄位�
 
 ## 官方付款外掛
 
-綠界與歐付寶的每種付款方式各是一份清單：信用卡、ATM、超商代碼、超商條碼。工人組出結帳表單，並驗證付款通知、取號通知與查單結果的 CheckMacValue。表單會送到廠商，查單也會打廠商的 API，但工人碰不到帳本。核心先建立待付款訂單；簽章、商店代號、付款方式與金額都通過之後，才由核心寫帳。取號成功只把訂單改成待繳費。密文欄位是商店代號、HashKey、HashIV。`environment` 是 `stage` 或 `production`，不是密文。
+綠界與歐付寶的每種付款方式各是一份清單：信用卡、ATM、超商代碼、超商條碼。工人組出結帳表單，並驗證付款通知、取號通知與查單結果的 CheckMacValue。表單會送到廠商，查單也會打廠商的 API，但工人碰不到帳本。核心先建立待付款訂單；簽章、商店代號、付款方式與金額都通過之後，才由核心寫帳。取號成功只把訂單改成待繳費。商店代號、HashKey、HashIV 與環境存在廠商層（`ecpay`、`opay`），不在每個付款外掛各存一份。金鑰會加密儲存，畫面只顯示已設定或未設定。`environment` 是 `stage` 或 `production`。
 
 ```json
 {
@@ -62,4 +62,4 @@ description: 一份社群疊層清單，以及官方綠界清單的密文欄位�
 }
 ```
 
-歐付寶信用卡的欄位相同，id 是 `official.opay`。ATM 與超商代碼的 id 是 `official.ecpay-atm`、`official.ecpay-cvs`、`official.opay-atm`、`official.opay-cvs`。綠界超商條碼是 `official.ecpay-barcode`。歐付寶超商條碼的程式在 `plugins/opay-barcode`，目前沒有註冊，贊助頁不會出現。已註冊的付款外掛版本：信用卡 `0.2.0`，其餘 `0.1.0`，密文欄位相同。贊助提醒版本 `0.3.0`，沒有密文欄位，可調範本、顏色、動畫與提示音，並在共用畫布上占一個版位。聊天疊層版本 `0.2.0`，同樣占一個版位。目標版本 `0.1.1`、跑馬燈版本 `0.1.0`，都有 `overlaySlot`。目標只計算已入帳。語音外掛已從官方索引移除。
+歐付寶信用卡的欄位相同，id 是 `official.opay`。ATM 與超商代碼的 id 是 `official.ecpay-atm`、`official.ecpay-cvs`、`official.opay-atm`、`official.opay-cvs`。綠界超商條碼是 `official.ecpay-barcode`。歐付寶超商條碼的 id 是 `official.opay-barcode`，已由核心載入。金鑰在金流設定跟其他歐付寶方式共用。簽名索引要重新簽名後，市集才會列出它。已註冊的付款外掛版本：信用卡 `0.2.0`，其餘 `0.1.0`。贊助提醒版本 `0.3.0`，沒有加密欄位，可調範本、顏色、動畫與提示音，並在共用畫布上占一個版位。聊天疊層版本 `0.2.0`，同樣占一個版位。目標版本 `0.1.1`、跑馬燈版本 `0.1.0`，都有 `overlaySlot`。目標只計算已入帳。語音外掛已從官方索引移除。

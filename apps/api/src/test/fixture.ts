@@ -9,6 +9,9 @@ import type { Ledger } from "../payments/ledger.js";
 import { createOfficialCatalog, createPaymentRegistry, type PaymentRegistry } from "../plugins/catalog.js";
 import { createMemoryInstallations, type InstallationStore } from "../plugins/installations.js";
 import { createMemorySecretStore } from "../plugins/memory-store.js";
+import { createMemoryProviderStore, type PaymentProviderStore } from "../payments/provider-store.js";
+import { createReleaseChecker, type ReleaseChecker } from "../updates/release-check.js";
+import { readAppVersion } from "../updates/app-version.js";
 import { createBundledMarketplace, type MarketplaceService } from "../plugins/marketplace/service.js";
 import { createMemoryAuthStore } from "../auth/store.js";
 import { createMemoryOverlayLayoutStore } from "../realtime/overlay-layout.js";
@@ -29,6 +32,7 @@ export function createTestApp(overrides: TestOverrides = {}): {
   app: Hono<SessionEnv>;
   masterKey: Buffer;
   secrets: SecretStore;
+  providerStore: PaymentProviderStore;
   ledger: Ledger;
   bus: CoreBus;
   providers: PaymentRegistry;
@@ -50,6 +54,10 @@ export function createTestApp(overrides: TestOverrides = {}): {
   const masterKey = rest.masterKey ?? Buffer.alloc(32, 7);
   const catalog = catalogOverride ?? createOfficialCatalog();
   const secrets = secretsOverride ?? createMemorySecretStore();
+  const providerStore = rest.providerStore ?? createMemoryProviderStore();
+  const releaseCheck =
+    rest.releaseCheck ??
+    createReleaseChecker({ enabled: false, current: readAppVersion(), fetch: async () => new Response(null, { status: 404 }) });
   const ledger = rest.ledger ?? createMemoryLedger();
   const bus = busOverride ?? createCoreBus();
   const providers = rest.providers ?? createPaymentRegistry(catalog);
@@ -75,8 +83,10 @@ export function createTestApp(overrides: TestOverrides = {}): {
     catalog,
     providers,
     secrets,
+    providerStore,
     installations,
     marketplace,
+    releaseCheck,
     ledger,
     bus,
     auth,
@@ -84,7 +94,7 @@ export function createTestApp(overrides: TestOverrides = {}): {
     pingDatabase: async () => "unconfigured",
     ...rest,
   });
-  return { app, masterKey, secrets, ledger, bus, providers, auth, installations, marketplace };
+  return { app, masterKey, secrets, providerStore, ledger, bus, providers, auth, installations, marketplace };
 }
 
 export function sessionCookie(response: Response): string {

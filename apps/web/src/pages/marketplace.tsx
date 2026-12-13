@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { PluginFrame, PluginMark } from "@/components/plugin-art";
+import { UninstallDialog } from "@/components/marketplace-dialogs";
 import { buttonClass, Note, TextInput } from "@/components/fields";
 import { ApiError, api, type MarketplaceListing, type MarketplaceResponse } from "@/lib/api";
 import { blockCopy, categoryLabel, marketplaceError } from "@/lib/marketplace";
@@ -25,6 +26,9 @@ export function MarketplacePage() {
   const query = params.get("q") ?? "";
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [checking, setChecking] = useState(false);
+  const [removing, setRemoving] = useState<MarketplaceListing | null>(null);
+  const [removePending, setRemovePending] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
 
   function load(signal?: AbortSignal) {
     return api<MarketplaceResponse>("/api/marketplace", signal ? { signal } : undefined)
@@ -60,6 +64,23 @@ export function MarketplacePage() {
     setParams(following, { replace: true });
   }
 
+  async function uninstall(plugin: MarketplaceListing, keepData: boolean) {
+    setRemovePending(true);
+    setRemoveError(null);
+    try {
+      await api(`/api/marketplace/${plugin.id}/uninstall`, {
+        method: "POST",
+        body: JSON.stringify({ keepData }),
+      });
+      setRemoving(null);
+      await load();
+    } catch (error: unknown) {
+      setRemoveError(error instanceof ApiError ? marketplaceError(error.body, "沒有移除。") : "沒有移除。");
+    } finally {
+      setRemovePending(false);
+    }
+  }
+
   async function check() {
     setChecking(true);
     try {
@@ -70,6 +91,7 @@ export function MarketplacePage() {
       setState({ status: "error", message });
     } finally {
       setChecking(false);
+      window.dispatchEvent(new Event("s4n-update-refresh"));
     }
   }
 
@@ -95,7 +117,7 @@ export function MarketplacePage() {
           官方外掛從簽過名的索引安裝。金流只有綠界與歐付寶。安裝前會先看權限，更新若多了權限會再看一次。
         </p>
         {state.status === "ready" && state.body.checkedAt ? (
-          <p className="ts-text is-small is-description">上次檢查 {formatTaipei(state.body.checkedAt)}。伺服器也會定期再驗一次簽章，不會自動安裝。</p>
+          <p className="ts-text is-small is-description">上次檢查 {formatTaipei(state.body.checkedAt)}。沒有新權限的官方更新會自動套用。釘選的版本維持不動。</p>
         ) : null}
       </header>
 
@@ -157,12 +179,22 @@ export function MarketplacePage() {
             <ul className="s4n-store-grid">
               {filtered.map((plugin) => (
                 <li key={plugin.id}>
-                  <StoreCard plugin={plugin} />
+                  <StoreCard plugin={plugin} onUninstall={() => setRemoving(plugin)} />
                 </li>
               ))}
             </ul>
           )}
         </section>
+      ) : null}
+      {removeError ? <Note tone="danger">{removeError}</Note> : null}
+      {removing ? (
+        <UninstallDialog
+          open
+          name={removing.name}
+          pending={removePending}
+          onClose={() => setRemoving(null)}
+          onConfirm={(keepData) => void uninstall(removing, keepData)}
+        />
       ) : null}
     </div>
   );
@@ -188,9 +220,24 @@ function FeaturedCard({ plugin }: { plugin: MarketplaceListing }) {
   );
 }
 
-function StoreCard({ plugin }: { plugin: MarketplaceListing }) {
+function StoreCard({ plugin, onUninstall }: { plugin: MarketplaceListing; onUninstall: () => void }) {
   return (
     <article className="ts-box is-raised s4n-store-card s4n-card">
+      {plugin.installed ? (
+        <button
+          type="button"
+          className="s4n-store-remove"
+          aria-label="移除外掛"
+          title="移除外掛"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onUninstall();
+          }}
+        >
+          <span className="ts-icon is-xmark-icon" aria-hidden="true" />
+        </button>
+      ) : null}
       <div className="ts-content is-padded s4n-stack">
         <div className="s4n-card-title">
           <PluginMark icon={plugin.icon} name={plugin.name} />

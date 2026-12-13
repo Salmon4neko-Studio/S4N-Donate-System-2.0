@@ -14,6 +14,11 @@ export function secretAad(pluginId: string, fieldKey: string): string {
   return `s4n.plugin-setting:${pluginId}:${fieldKey}`;
 }
 
+/** Binds a ciphertext to one payment-provider field. Distinct from `secretAad`. */
+export function providerSecretAad(providerId: string, fieldKey: string): string {
+  return `s4n.provider-setting:${providerId}:${fieldKey}`;
+}
+
 export function sealSecret(plaintext: string, key: Buffer, aad: string): SealedSecret {
   const iv = randomBytes(IV_BYTES);
   const cipher = createCipheriv(ALGORITHM, key, iv);

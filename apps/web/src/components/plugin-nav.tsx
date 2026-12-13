@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router";
-import { pluginSettingsNavItems, usePluginNav } from "@/lib/plugin-nav";
+import { PAYMENT_SETTINGS_PATH, chatSettingsVisible, pluginSettingsNavItems, usePluginNav } from "@/lib/plugin-nav";
 
 export function PluginNavGroup() {
   const location = useLocation();
   const nav = usePluginNav();
-  const onPluginRoute = location.pathname === "/plugins" || /^\/plugins\/[^/]+\/settings\/?$/.test(location.pathname);
+  const onPluginRoute = location.pathname === "/plugins" || location.pathname.startsWith("/plugins/");
   const [open, setOpen] = useState(onPluginRoute);
   const items = pluginSettingsNavItems(nav.plugins);
+  const showChat = chatSettingsVisible(nav.plugins);
+  const chat = nav.plugins.find((plugin) => plugin.id === "official.chat-overlay");
   const parentActive = location.pathname === "/plugins";
 
   useEffect(() => {
@@ -34,19 +36,23 @@ export function PluginNavGroup() {
       </div>
       {open ? (
         <div id="s4n-plugin-nav" className="s4n-nav-sub">
-          {items.length === 0 ? (
-            <p className="ts-text is-description is-small s4n-nav-empty">啟用有一般設定的外掛後會列在這裡。</p>
-          ) : (
-            items.map((plugin) => (
-              <NavLink
-                key={plugin.id}
-                to={`/plugins/${encodeURIComponent(plugin.id)}/settings`}
-                className={({ isActive }) => (isActive ? "item is-active" : "item")}
-              >
-                {plugin.name}
-              </NavLink>
-            ))
-          )}
+          <NavLink to={PAYMENT_SETTINGS_PATH} className={({ isActive }) => (isActive ? "item is-active" : "item")}>
+            金流設定
+          </NavLink>
+          {showChat ? (
+            <NavLink to="/plugins/official.chat-overlay/settings" className={({ isActive }) => (isActive ? "item is-active" : "item")}>
+              {chat?.name ?? "聊天設定"}
+            </NavLink>
+          ) : null}
+          {items.map((plugin) => (
+            <NavLink
+              key={plugin.id}
+              to={`/plugins/${encodeURIComponent(plugin.id)}/settings`}
+              className={({ isActive }) => (isActive ? "item is-active" : "item")}
+            >
+              {plugin.name}
+            </NavLink>
+          ))}
         </div>
       ) : null}
     </div>
