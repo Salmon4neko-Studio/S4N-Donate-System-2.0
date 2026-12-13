@@ -6,6 +6,7 @@ import { GoalOverlay } from "./goal-overlay";
 import { Overlay } from "./overlay";
 import { overlayStatusLine } from "./status";
 import { TickerOverlay } from "./ticker-overlay";
+import { TwitchAlertsOverlay } from "./twitch-alerts-overlay";
 
 export interface SceneSlot {
   pluginId: string;
@@ -122,10 +123,14 @@ export function OverlayStage({
           ) : null}
           {slot.pluginId === "official.goals" ? <GoalOverlay token={token} transparent={transparent} preview={preview} /> : null}
           {slot.pluginId === "official.ticker" ? <TickerOverlay token={token} transparent={transparent} preview={preview} /> : null}
+          {slot.pluginId === "official.twitch-alerts" ? (
+            <TwitchAlertsOverlay token={token} transparent={transparent} preview={preview} />
+          ) : null}
           {slot.pluginId !== "official.alerts" &&
           slot.pluginId !== "official.chat-overlay" &&
           slot.pluginId !== "official.goals" &&
           slot.pluginId !== "official.ticker" &&
+          slot.pluginId !== "official.twitch-alerts" &&
           preview ? (
             <p className="overlay-hint">{slot.name}</p>
           ) : null}

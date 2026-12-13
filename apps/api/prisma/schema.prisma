@@ -85,7 +85,9 @@ model PluginInstallation {
   permissions    Json                     @default("[]")
 }
 
-/// Payment credentials shared by every method of one provider (ecpay or opay).
+/// Sealed provider fields. Payment rows use providerId ecpay or opay.
+/// Twitch app credentials use providerId twitch.
+/// OAuth refresh and access tokens use providerId oauth.youtube or oauth.twitch.
 /// Sealed with AES-256-GCM. The AAD is s4n.provider-setting:<providerId>:<fieldKey>.
 /// Dashboard reads never select the ciphertext columns.
 model PaymentProviderSecret {

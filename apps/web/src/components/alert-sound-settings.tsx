@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { buttonClass, Hint, Note } from "@/components/fields";
 
-export function AlertSoundSettings() {
+export function AlertSoundSettings({ pluginId = "official.alerts" }: { pluginId?: string } = {}) {
   const fileRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [configured, setConfigured] = useState(false);
@@ -12,7 +12,7 @@ export function AlertSoundSettings() {
 
   async function refresh(signal?: AbortSignal) {
     try {
-      const next = await readSound(signal);
+      const next = await readSound(pluginId, signal);
       setConfigured(next !== null);
       setPreviewUrl(next);
     } catch (caught) {
@@ -44,7 +44,7 @@ export function AlertSoundSettings() {
     const body = new FormData();
     body.append("file", file);
     try {
-      const response = await fetch("/api/plugins/official.alerts/sound", {
+      const response = await fetch(`/api/plugins/${pluginId}/sound`, {
         method: "POST",
         credentials: "include",
         body,
@@ -67,7 +67,7 @@ export function AlertSoundSettings() {
     setError(null);
     setNotice(null);
     try {
-      const response = await fetch("/api/plugins/official.alerts/sound", { method: "DELETE", credentials: "include" });
+      const response = await fetch(`/api/plugins/${pluginId}/sound`, { method: "DELETE", credentials: "include" });
       if (!response.ok) {
         setError("音效沒有移除。");
         return;
@@ -88,7 +88,7 @@ export function AlertSoundSettings() {
   function preview() {
     const audio = audioRef.current;
     if (audio === null) return;
-    audio.volume = previewVolume();
+    audio.volume = previewVolume(pluginId);
     void audio.play().catch(() => setError("瀏覽器沒有播放這個音效。"));
   }
 
@@ -117,16 +117,16 @@ export function AlertSoundSettings() {
   );
 }
 
-function previewVolume(): number {
-  const input = document.getElementById("official.alerts-volume");
+function previewVolume(pluginId: string): number {
+  const input = document.getElementById(`${pluginId}-volume`);
   if (!(input instanceof HTMLInputElement)) return 0.8;
   const value = Number(input.value);
   if (!Number.isFinite(value)) return 0.8;
   return Math.min(100, Math.max(0, value)) / 100;
 }
 
-async function readSound(signal?: AbortSignal): Promise<string | null> {
-  const response = await fetch("/api/plugins/official.alerts/sound", { credentials: "include", signal });
+async function readSound(pluginId: string, signal?: AbortSignal): Promise<string | null> {
+  const response = await fetch(`/api/plugins/${pluginId}/sound`, { credentials: "include", signal });
   if (response.status === 404 || !response.ok) return null;
   const blob = await response.blob();
   return URL.createObjectURL(blob);

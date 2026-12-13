@@ -163,6 +163,32 @@ export interface MediaNowPlayingPayload {
   requestedBy: UntrustedText;
 }
 
+export const TWITCH_ALERT_KINDS = ["subscribe", "resub", "gift", "cheer"] as const;
+
+export type TwitchAlertKind = (typeof TWITCH_ALERT_KINDS)[number];
+
+/**
+ * A Twitch subscription or bits alert for the overlay.
+ * This is not a donation: nothing that emits it may write the ledger.
+ */
+export interface TwitchAlertPayload {
+  kind: TwitchAlertKind;
+  /** Untrusted display name. */
+  name: UntrustedText;
+  /** Cumulative months for a resub. Null when this kind has none. */
+  months: number | null;
+  /** Twitch tier, for example `1000`. Empty when the event has none. */
+  tier: string;
+  /** Gifts in this event. Null for other kinds. */
+  count: number | null;
+  /** Bits cheered. Null for other kinds. */
+  bits: number | null;
+  /** Untrusted message. Empty when the event has none. */
+  message: UntrustedText;
+  /** Dashboard preview. The overlay shows it and the ledger stays unchanged. */
+  test: boolean;
+}
+
 export const PLUGIN_CHANGE_ACTIONS = [
   "install",
   "update",
@@ -204,6 +230,7 @@ export interface S4nEventMap {
   "s4n.goal.updated": GoalUpdatedPayload;
   "s4n.tts.request": TtsRequestPayload;
   "s4n.media.now_playing": MediaNowPlayingPayload;
+  "s4n.twitch.alert": TwitchAlertPayload;
   "s4n.plugin.changed": PluginChangedPayload;
 }
 

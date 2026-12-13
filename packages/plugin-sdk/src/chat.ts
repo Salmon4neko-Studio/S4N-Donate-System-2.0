@@ -29,7 +29,7 @@ export interface ChatSourceSettings {
 
 /**
  * One platform connector. `official.twitch-chat` is the v1 implementation.
- * A YouTube plugin implements the same interface and emits the same events.
+ * `official.youtube-chat` implements the same interface and emits the same events.
  */
 export interface ChatSource {
   readonly pluginId: string;

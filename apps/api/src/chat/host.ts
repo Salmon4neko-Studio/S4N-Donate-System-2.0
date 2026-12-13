@@ -13,6 +13,8 @@ export interface ChatHostDeps {
   secrets: SecretStore;
   masterKey: Buffer;
   bus: CoreBus;
+  /** Provider-level values merged over plugin secrets. Empty strings are ignored. */
+  supplementSecrets?: (pluginId: string) => Promise<Record<string, string>>;
 }
 
 /**
@@ -87,6 +89,16 @@ export function createChatHost(deps: ChatHostDeps): { sync(): Promise<void>; sto
             secretValues = await decryptPluginSecrets(id, deps.secrets, deps.masterKey);
           } catch {
             secretValues = {};
+          }
+          if (deps.supplementSecrets !== undefined) {
+            try {
+              const extra = await deps.supplementSecrets(id);
+              for (const [key, value] of Object.entries(extra)) {
+                if (value.trim() !== "") secretValues[key] = value;
+              }
+            } catch {
+              // Plugin secrets still apply. The next sync retries the provider read.
+            }
           }
           source.applySettings({ publicSettings, secrets: secretValues });
         }

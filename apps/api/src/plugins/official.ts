@@ -10,6 +10,8 @@ export const OFFICIAL_PLUGIN_IDS = [
   "official.alerts",
   "official.chat-overlay",
   "official.twitch-chat",
+  "official.youtube-chat",
+  "official.twitch-alerts",
   "official.goals",
   "official.ticker",
 ] as const;

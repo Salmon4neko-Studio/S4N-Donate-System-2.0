@@ -23,13 +23,14 @@ English. These docs are written in Traditional Chinese. A short English summary 
 - 目標進度：依帳本已付款計算，經 WebSocket 推到同一張畫布
 - 跑馬燈：純文字，可接最近的贊助，跟其他疊層共用畫布
 - Twitch 聊天疊層：跟贊助提醒放在同一條網址、同一張畫布。伺服器以匿名身分讀取聊天室
+- YouTube 直播聊天：同一張聊天疊層，OAuth 權杖加密儲存。見 [YouTube 直播聊天](/guides/youtube-chat/)
+- Twitch 訂閱與小奇點：EventSub 提醒，不寫入帳本。見 [Twitch 訂閱與小奇點](/guides/twitch-alerts/)
 - 型別化事件，含 `s4n.donation.test` 與付款成功、失敗。事件寫在 PostgreSQL，斷線可以依序號補上
 - 以 `S4N_MASTER_KEY` 做 AES-256-GCM，畫面只顯示已設定或未設定
 - 付款回呼 `/api/payments/:pluginId/callback`。外掛只驗證，核心才寫帳
 
 ## 還沒有的
 
-- YouTube 聊天連接器（Twitch 已有。下一個來源沿用同一份聊天事件，不必改聊天疊層）
 - 多個 API 實例共用的登入限流（事件紀錄已經在 PostgreSQL，見 [事件紀錄](/guides/events/)）
 
 下一步請看 [本機開發](/guides/local-dev/)，登入與 OBS 見 [登入、外掛與疊層](/guides/operator/)，事件怎麼留下來見 [事件紀錄](/guides/events/)，金流見 [綠界與歐付寶](/guides/payments/)。放到伺服器見 [正式環境](/guides/production/)、[Coolify](/guides/coolify/) 與 [CI 與映像](/guides/ci/)。

@@ -7,6 +7,8 @@ export interface PaymentProviderStore {
   readSealed(providerId: string): Promise<Record<string, SealedSecret>>;
   writeSecrets(providerId: string, secrets: Record<string, SealedSecret>): Promise<void>;
   writeEnvironment(providerId: string, environment: string): Promise<void>;
+  /** Drops sealed fields. Used when an operator disconnects an OAuth account. */
+  deleteSecrets(providerId: string, fieldKeys: readonly string[]): Promise<void>;
 }
 
 export function createMemoryProviderStore(): PaymentProviderStore {
@@ -39,6 +41,13 @@ export function createMemoryProviderStore(): PaymentProviderStore {
     },
     async writeEnvironment(providerId, environment) {
       environments.set(providerId, environment);
+    },
+    async deleteSecrets(providerId, fieldKeys) {
+      const current = secrets.get(providerId);
+      if (current === undefined) return;
+      const next = { ...current };
+      for (const fieldKey of fieldKeys) delete next[fieldKey];
+      secrets.set(providerId, next);
     },
   };
 }
@@ -89,6 +98,12 @@ export function createPrismaProviderStore(prisma: PrismaClient): PaymentProvider
         where: { providerId },
         create: { providerId, environment },
         update: { environment },
+      });
+    },
+    async deleteSecrets(providerId, fieldKeys) {
+      if (fieldKeys.length === 0) return;
+      await prisma.paymentProviderSecret.deleteMany({
+        where: { providerId, fieldKey: { in: [...fieldKeys] } },
       });
     },
   };

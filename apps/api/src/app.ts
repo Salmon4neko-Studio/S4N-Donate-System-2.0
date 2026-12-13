@@ -47,6 +47,10 @@ import {
 import { createOverlayGuideHub, type OverlayGuideHub } from "./realtime/overlay-guides.js";
 import { previewChatMessage } from "s4n-donate-system-2.0-plugin-chat-overlay";
 import { registerAlertSoundRoutes } from "./alerts/routes.js";
+import { registerOAuthRoutes } from "./oauth/routes.js";
+import { createOAuthStateStore, type OAuthStateStore } from "./oauth/state.js";
+import { registerTwitchAppRoutes } from "./platforms/routes.js";
+import { registerTwitchAlertTestRoutes } from "./twitch/test-routes.js";
 import type { AlertSoundStore } from "./alerts/sound.js";
 import { registerDonatePageRoutes, readPublicDonatePage } from "./donate/routes.js";
 import type { DonateAssetStore } from "./donate/assets.js";
@@ -86,6 +90,9 @@ export interface AppDeps {
   /** Fired after a plugin is enabled or its settings are saved. */
   onPluginsChanged?: (pluginId?: string) => void;
   alertSounds?: AlertSoundStore;
+  /** Test double for Google and Twitch token calls. Production uses global fetch. */
+  oauthFetch?: typeof fetch;
+  oauthStates?: OAuthStateStore;
   donatePages?: DonatePageStore;
   donateAssets?: DonateAssetStore;
 }
@@ -356,6 +363,52 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
     guard,
     overlayOperatorId: (token) => deps.auth.overlayOperatorId(token),
     version: alerts?.manifest.version ?? "0.3.0",
+  });
+
+  const twitchAlertsPlugin = findPlugin(deps.catalog, "official.twitch-alerts");
+  registerAlertSoundRoutes(app, {
+    ...(deps.alertSounds !== undefined ? { alertSounds: deps.alertSounds } : {}),
+    secrets: deps.secrets,
+    marketplace: deps.marketplace,
+    session,
+    guard,
+    overlayOperatorId: (token) => deps.auth.overlayOperatorId(token),
+    version: twitchAlertsPlugin?.manifest.version ?? "0.1.0",
+    pluginId: "official.twitch-alerts",
+    overlayPath: "/api/overlay/twitch-alerts/sound",
+  });
+
+  registerOAuthRoutes(app, {
+    session,
+    guard,
+    dashboardOrigin: deps.dashboardOrigin,
+    auth: deps.auth,
+    secrets: deps.secrets,
+    providerStore: deps.providerStore,
+    installations: deps.installations,
+    marketplace: deps.marketplace,
+    masterKey: deps.masterKey,
+    states: deps.oauthStates ?? createOAuthStateStore(),
+    ...(deps.oauthFetch !== undefined ? { fetchImpl: deps.oauthFetch } : {}),
+    caller,
+  });
+
+  registerTwitchAppRoutes(app, {
+    session,
+    guard,
+    caller,
+    secrets: deps.secrets,
+    providerStore: deps.providerStore,
+    masterKey: deps.masterKey,
+    dashboardOrigin: deps.dashboardOrigin,
+  });
+
+  registerTwitchAlertTestRoutes(app, {
+    session,
+    guard,
+    bus: deps.bus,
+    installations: deps.installations,
+    marketplace: deps.marketplace,
   });
 
   registerDonatePageRoutes(app, {

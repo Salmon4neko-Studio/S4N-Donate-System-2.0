@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { buttonClass, Note } from "@/components/fields";
 import { UninstallDialog } from "@/components/marketplace-dialogs";
+import { AccountConnect } from "@/components/account-connect";
 import { PluginSettingsForm } from "@/components/plugin-settings-form";
+import { TwitchAppCredentials } from "@/components/twitch-app-credentials";
 import { ApiError, api, type PluginSummary } from "@/lib/api";
 import { marketplaceError } from "@/lib/marketplace";
 import { usePluginNav } from "@/lib/plugin-nav";
@@ -81,6 +83,9 @@ export function ChatSettingsPage() {
 function PluginSettingsBlock({ plugin }: { plugin: PluginSummary }) {
   const secrets = plugin.settingsFields.some((field) => field.secret);
   const publics = plugin.settingsFields.some((field) => !field.secret);
+  const youtube = plugin.id === "official.youtube-chat";
+  const twitch = plugin.id === "official.twitch-chat";
+  const advanced = secrets || youtube || twitch;
   return (
     <section className="ts-box is-raised s4n-card">
       <div className="ts-content is-padded s4n-stack">
@@ -88,10 +93,12 @@ function PluginSettingsBlock({ plugin }: { plugin: PluginSummary }) {
         {plugin.description ? <p className="ts-text is-description">{plugin.description}</p> : null}
         {plugin.enabled ? null : <Note>這個外掛目前停用。可以先改設定，再到外掛頁啟用。</Note>}
         {publics ? <PluginSettingsForm pluginId={plugin.id} scope="public" /> : null}
-        {secrets ? (
+        {advanced ? (
           <section className="s4n-stack">
             <h3 className="ts-header">進階設定</h3>
-            <PluginSettingsForm pluginId={plugin.id} scope="secret" />
+            {twitch ? <TwitchAppCredentials /> : null}
+            {secrets ? <PluginSettingsForm pluginId={plugin.id} scope="secret" /> : null}
+            {youtube ? <AccountConnect provider="youtube" /> : null}
           </section>
         ) : null}
       </div>

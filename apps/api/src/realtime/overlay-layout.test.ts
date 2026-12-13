@@ -108,8 +108,18 @@ test("the scene endpoint uses the overlay token and omits secrets", async () => 
   await fixture.app.request("/api/plugins/official.twitch-chat/settings", {
     method: "PUT",
     headers,
-    body: JSON.stringify({ values: { channel: "s4n", clientId: "twitch-id-secret", clientSecret: "twitch-secret-value" } }),
+    body: JSON.stringify({ values: { channel: "s4n" } }),
   });
+  const credentials = await fixture.app.request("/api/platform-providers/twitch", {
+    method: "PUT",
+    headers,
+    body: JSON.stringify({ clientId: "twitch-id-secret", clientSecret: "twitch-secret-value" }),
+  });
+  assert.equal(credentials.status, 200);
+  const credentialText = await credentials.text();
+  assert.equal(credentialText.includes("twitch-secret-value"), false);
+  assert.equal(credentialText.includes("twitch-id-secret"), false);
+  assert.equal(credentialText.includes("true"), true);
   await fixture.app.request("/api/overlay/layout", {
     method: "PUT",
     headers,

@@ -11,6 +11,8 @@ import { createProvider as createOpayCvs, manifest as opayCvs } from "s4n-donate
 import { createProvider as createOpayBarcode, manifest as opayBarcode } from "s4n-donate-system-2.0-plugin-opay-barcode";
 import { manifest as ticker } from "s4n-donate-system-2.0-plugin-ticker";
 import { createTwitchChatSource, manifest as twitchChat } from "s4n-donate-system-2.0-plugin-twitch-chat";
+import { createYouTubeChatSource, manifest as youtubeChat } from "s4n-donate-system-2.0-plugin-youtube-chat";
+import { manifest as twitchAlerts } from "s4n-donate-system-2.0-plugin-twitch-alerts";
 import {
   assertManifestCoherent,
   assertPermissionsAllowed,
@@ -42,6 +44,8 @@ export function createOfficialCatalog(): LoadedPlugin[] {
     { manifest: alerts },
     { manifest: chatOverlay },
     { manifest: twitchChat, createChatSource: createTwitchChatSource },
+    { manifest: youtubeChat, createChatSource: createYouTubeChatSource },
+    { manifest: twitchAlerts },
     { manifest: goals },
     { manifest: ticker },
   ];
