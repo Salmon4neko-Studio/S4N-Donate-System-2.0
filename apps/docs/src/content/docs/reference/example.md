@@ -62,4 +62,4 @@ description: 一份社群疊層清單，以及官方綠界清單的加密欄位�
 }
 ```
 
-歐付寶信用卡的欄位相同，id 是 `official.opay`。ATM 與超商代碼的 id 是 `official.ecpay-atm`、`official.ecpay-cvs`、`official.opay-atm`、`official.opay-cvs`。綠界超商條碼是 `official.ecpay-barcode`。歐付寶超商條碼的 id 是 `official.opay-barcode`，已由核心載入。金鑰在金流設定跟其他歐付寶方式共用。簽名索引要重新簽名後，市集才會列出它。已註冊的付款外掛版本：信用卡 `0.2.0`，其餘 `0.1.0`。贊助提醒版本 `0.3.0`，沒有加密欄位，可調範本、顏色、動畫與提示音，並在共用畫布上占一個版位。聊天疊層版本 `0.2.0`，同樣占一個版位。目標版本 `0.1.1`、跑馬燈版本 `0.1.0`，都有 `overlaySlot`。目標只計算已入帳。語音外掛已從官方索引移除。
+歐付寶信用卡的欄位相同，id 是 `official.opay`。ATM 與超商代碼的 id 是 `official.ecpay-atm`、`official.ecpay-cvs`、`official.opay-atm`、`official.opay-cvs`。綠界超商條碼是 `official.ecpay-barcode`。歐付寶超商條碼的 id 是 `official.opay-barcode`，已由核心載入，也在簽過名的 `official.json` 裡。金鑰在金流設定跟其他歐付寶方式共用。已註冊的付款外掛版本：信用卡 `0.2.0`，其餘 `0.1.0`。贊助提醒版本 `0.3.0`，沒有加密欄位，可調範本、顏色、動畫與提示音，並在共用畫布上占一個版位。聊天疊層版本 `0.2.0`，同樣占一個版位。目標版本 `0.1.1`、跑馬燈版本 `0.1.0`，都有 `overlaySlot`。目標只計算已入帳。語音外掛已從官方索引移除。

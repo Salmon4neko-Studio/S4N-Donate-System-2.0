@@ -9,6 +9,7 @@ export const DEFAULT_ACCENT = "#f28500";
 export const DEFAULT_PRESETS = [50, 100, 300, 500, 1000] as const;
 
 export const TITLE_MAX = 60;
+export const SITE_NAME_MAX = 60;
 export const BIO_MAX = 400;
 export const SOCIAL_MAX = 8;
 export const LABEL_MAX = 24;
@@ -35,6 +36,8 @@ export type BackgroundKind = "theme" | "color" | "image";
 
 export interface DonatePageRecord {
   title: string;
+  /** Plain text. Null means the public page keeps its built-in document title. */
+  siteName: string | null;
   bio: string;
   accentColor: string;
   backgroundKind: BackgroundKind;
@@ -49,6 +52,7 @@ export interface DonatePageRecord {
 
 export interface PublicDonatePage {
   title: string;
+  siteName: string | null;
   bio: string;
   accentColor: string;
   accentText: typeof WHITE | typeof INK;
@@ -63,6 +67,7 @@ export interface PublicDonatePage {
 
 export interface DonatePageEditor {
   title: string;
+  siteName: string;
   bio: string;
   accentColor: string;
   accentText: typeof WHITE | typeof INK;
@@ -81,6 +86,7 @@ export interface DonatePageEditor {
 export function defaultDonatePage(bounds: DonationLimits): DonatePageRecord {
   return {
     title: DEFAULT_DONATE_TITLE,
+    siteName: null,
     bio: DEFAULT_DONATE_BIO,
     accentColor: DEFAULT_ACCENT,
     backgroundKind: "theme",
@@ -122,6 +128,8 @@ export function donatePageMessage(issue: string, bounds: DonationLimits): string
   switch (issue) {
     case "title_invalid":
       return `標題請填 1 到 ${TITLE_MAX} 個字，不要換行。`;
+    case "site_name_invalid":
+      return `網站名稱請在 ${SITE_NAME_MAX} 個字以內，不要換行。`;
     case "bio_invalid":
       return `簡介請在 ${BIO_MAX} 個字以內。可以換行，不能放控制字元。`;
     case "accent_invalid":
@@ -152,6 +160,8 @@ export function validateDonatePageUpdate(
   const base = current ?? defaultDonatePage(bounds);
   const title = typeof value.title === "string" ? normalizeTitle(value.title) : null;
   if (title === null) return { ok: false, issue: "title_invalid" };
+  const siteName = readSiteName(value.siteName, base.siteName);
+  if (siteName === undefined) return { ok: false, issue: "site_name_invalid" };
   const bio = typeof value.bio === "string" ? normalizeBio(value.bio) : null;
   if (bio === null) return { ok: false, issue: "bio_invalid" };
   const accentColor = typeof value.accentColor === "string" ? normalizeHexColor(value.accentColor) : null;
@@ -168,6 +178,7 @@ export function validateDonatePageUpdate(
     ok: true,
     value: {
       title,
+      siteName,
       bio,
       accentColor,
       backgroundKind: background.kind,
@@ -184,6 +195,7 @@ export function validateDonatePageUpdate(
 
 export function parseStoredDonatePage(row: {
   title: string;
+  siteName?: string | null;
   bio: string;
   accentColor: string;
   backgroundKind: string;
@@ -197,6 +209,7 @@ export function parseStoredDonatePage(row: {
 }, bounds: DonationLimits): DonatePageRecord {
   const defaults = defaultDonatePage(bounds);
   const title = normalizeTitle(row.title) ?? defaults.title;
+  const siteName = normalizeSiteName(row.siteName);
   const bio = normalizeBio(row.bio) ?? defaults.bio;
   const accentColor = normalizeHexColor(row.accentColor) ?? defaults.accentColor;
   const backgroundFile = safeFile(row.backgroundFile);
@@ -208,6 +221,7 @@ export function parseStoredDonatePage(row: {
   const presets = readPresets(row.presetAmounts, 1, bounds.max) ?? defaults.presetAmounts;
   return {
     title,
+    siteName,
     bio,
     accentColor,
     backgroundKind,
@@ -226,6 +240,7 @@ export function presentDonatePage(record: DonatePageRecord, bounds: DonationLimi
   const accentColor = normalizeHexColor(record.accentColor) ?? DEFAULT_ACCENT;
   return {
     title: record.title,
+    siteName: record.siteName,
     bio: record.bio,
     accentColor,
     accentText: accentForeground(accentColor),
@@ -244,6 +259,7 @@ export function presentDonateEditor(record: DonatePageRecord, bounds: DonationLi
   const accentColor = normalizeHexColor(record.accentColor) ?? DEFAULT_ACCENT;
   return {
     title: record.title,
+    siteName: record.siteName ?? "",
     bio: record.bio,
     accentColor,
     accentText: accentForeground(accentColor),
@@ -344,6 +360,24 @@ function readSocial(value: unknown): SocialLink[] | null {
     links.push({ platform: item.platform as SocialPlatform, label, url });
   }
   return links;
+}
+
+/** `undefined` means the value is not acceptable. A missing field keeps `current`. */
+function readSiteName(value: unknown, current: string | null): string | null | undefined {
+  if (value === undefined) return current;
+  if (value === null) return null;
+  if (typeof value !== "string") return undefined;
+  const text = value.trim();
+  if (text === "") return null;
+  if (text.length > SITE_NAME_MAX || CONTROLS.test(text) || BIDI.test(text)) return undefined;
+  return text;
+}
+
+function normalizeSiteName(value: string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  const text = value.trim();
+  if (text === "" || text.length > SITE_NAME_MAX || CONTROLS.test(text) || BIDI.test(text)) return null;
+  return text;
 }
 
 function normalizeTitle(value: string): string | null {

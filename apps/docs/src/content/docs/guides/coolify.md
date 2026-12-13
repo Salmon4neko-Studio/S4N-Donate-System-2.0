@@ -117,6 +117,8 @@ Service（貼上 Compose 的那種資源）則在解析之後，於 caddy 元件
 
 DNS 把這些名稱指到 Coolify 那台機器。憑證由 Coolify 的代理申請。我們的 Caddy 看不到 443。
 
+網域若經過 Cloudflare 代理（橘色雲），SSL/TLS 加密模式要設成 **Full (strict)**。Coolify 的代理會出示有效憑證，Cloudflare 會核對那張憑證。Flexible 會改用 HTTP 連到來源，和這份 `S4N_TLS_MODE=proxy` 假設的 https 轉送不合。
+
 ## 拉取 GHCR
 
 映像是 `ghcr.io/salmon4neko-studio/s4n-donate-system-2.0-api`、`s4n-donate-system-2.0-web`、`s4n-donate-system-2.0-overlay`、`s4n-donate-system-2.0-docs`。標籤見 [CI 與映像](/guides/ci/)。這份 Compose 只有 `image`，沒有 `build`，Coolify 會拉取，不會在伺服器上從原始碼建置。

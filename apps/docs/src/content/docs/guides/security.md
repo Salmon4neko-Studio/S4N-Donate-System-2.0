@@ -50,7 +50,7 @@ description: 主金鑰、加密設定、營運者工作階段、疊層權杖與�
 
 每份外掛還有 SHA-256，對的是 `s4n-plugin.json` 的正規化內容。摘要和檔案不一致就不會安裝或更新。
 
-金流外掛只允許官方索引裡點名的方式：綠界與歐付寶的信用卡、ATM、超商代碼，以及綠界超商條碼。歐付寶超商條碼先不放進索引。社群外掛要能記下安裝，權限必須全在疊層與儀表板那一組，而且這個版本仍不執行它的程式。
+金流外掛只允許官方索引裡點名的方式：綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼，含 `official.opay-barcode`。簽過名的 `official.json` 已包含這 13 個官方外掛。社群外掛要能記下安裝，權限必須全在疊層與儀表板那一組，而且這個版本仍不執行它的程式。
 
 安裝、更新、移除與權限變更會寫進 `s4n.plugin.changed`。內容只有 id、版本與權限名稱。設定值與加密欄位不會進事件紀錄，這類事件也不會送到 OBS。細節見 [外掛市集](/guides/marketplace/)。
 
@@ -79,6 +79,8 @@ OBS 不帶登入 Cookie。疊層網址帶一組每個營運者一枚的權杖。
 贊助提醒與聊天疊層共用這一組權杖，也共用這一條網址。網址上不再用 `plugin` 選擇畫面。舊網址若還帶著 `plugin`，會打開同一張畫布。Twitch 的 Client ID 與 Client Secret 若有填，跟綠界金鑰一樣密封在 `EncryptedPluginSetting`，附加驗證資料仍是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。儀表板只看得到「已設定」或「未設定」。解密只發生在 API 程序裡，用來向 Twitch 換應用程式權杖並抓徽章；那個應用程式權杖不會寫進 OBS 網址、事件、設定 API，或疊層的 `/api/overlay/scene` 回應。
 
 `/api/overlay/scene` 只認網址上的權杖，不看登入 Cookie。它回傳畫布尺寸，以及已啟用且宣告了版位的外掛名稱與比例，沒有外掛設定，也沒有加密欄位。
+
+「在 OBS 顯示疊層位置」存在 API 程序的記憶體裡，一個營運者一份，不會寫進資料庫。`GET /api/overlay/guides` 要工作階段。`PUT` 還要通過來源允許清單，OBS 不能自己打開。打開之後經由既有的 `/ws/overlay` 廣播；新連上的疊層也會收到目前狀態。十分鐘後伺服器關掉，API 重啟也會關掉。外框只有位置與中文名稱，沒有外掛設定或金鑰。
 
 沒有填 Client ID 時，聊天仍可用匿名 `justinfan` 讀取。送去 `irc-ws.chat.twitch.tv` 的 `PASS` 是 Twitch 公開的匿名密碼 `SCHMOOPIIE`，不是營運者的 OAuth 權杖，也不是 Client Secret。表情圖網址只接受 `https://static-cdn.jtvnw.net/`。聊天文字在疊層以文字節點繪製。
 

@@ -44,6 +44,7 @@ import {
   viewLayout,
   type OverlayLayoutStore,
 } from "./realtime/overlay-layout.js";
+import { createOverlayGuideHub, type OverlayGuideHub } from "./realtime/overlay-guides.js";
 import { previewChatMessage } from "s4n-donate-system-2.0-plugin-chat-overlay";
 import { registerAlertSoundRoutes } from "./alerts/routes.js";
 import { registerOAuthRoutes } from "./oauth/routes.js";
@@ -75,6 +76,8 @@ export interface AppDeps {
   bus: CoreBus;
   auth: AuthService;
   layouts: OverlayLayoutStore;
+  /** OBS position outlines. Omitted in tests that do not care; one hub is created then. */
+  guides?: OverlayGuideHub;
   /** `postgres` once the API is writing the shared event log. Tests stay on `memory`. */
   eventLog?: "memory" | "postgres";
   eventRetentionDays?: number;
@@ -109,6 +112,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
   const caller = (header: string | undefined) => clientKey(header, trustProxy);
   const donatePages = deps.donatePages ?? createMemoryDonatePageStore();
   const donationBounds = { min: deps.donationMin, max: deps.donationMax };
+  const guides = deps.guides ?? createOverlayGuideHub();
 
   app.use("*", async (c, next) => {
     c.header("x-content-type-options", "nosniff");
@@ -557,6 +561,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
     try {
       const previous = await deps.layouts.read(operatorId);
       await deps.layouts.write(operatorId, mergeLayout(previous, update, allowed));
+      guides.touch(operatorId);
       const [token, layout] = await Promise.all([
         deps.auth.readOverlayToken(operatorId),
         readOperatorLayout(deps, operatorId),
@@ -577,6 +582,18 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
     } catch {
       return c.json({ error: "overlay_unavailable" }, 503);
     }
+  });
+
+  app.get("/api/overlay/guides", session, (c) => {
+    return c.json(guides.read(c.get("operatorId")));
+  });
+
+  app.put("/api/overlay/guides", session, guard, async (c) => {
+    const body = await readJson(c.req.raw);
+    if (!body.ok || !isRecord(body.value) || typeof body.value.showPositions !== "boolean") {
+      return c.json({ error: "invalid_guides" }, 422);
+    }
+    return c.json(guides.set(c.get("operatorId"), body.value.showPositions));
   });
 
   app.post("/api/overlay/token", session, guard, async (c) => {

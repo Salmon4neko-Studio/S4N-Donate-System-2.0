@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { goalAchieved, goalPercent, parseGoalSettings } from "s4n-donate-system-2.0-plugin-goals";
 import { apiOrigin, overlaySocketUrl } from "./api-origin";
+import { consumeGuideMessage } from "./guides";
 import { noteEvent, readCursor, readSeen } from "./cursor";
 import { overlayStatusLine, type OverlayConnection } from "./status";
 import { formatTwd } from "./money";
@@ -39,6 +40,7 @@ export function GoalOverlay({ token, transparent, preview }: { token: string; tr
       socket.addEventListener("open", () => setConnection("open"));
       socket.addEventListener("message", (message) => {
         if (typeof message.data !== "string") return;
+        if (consumeGuideMessage(message.data)) return;
         const next = readSocketMessage(message.data);
         if (next.kind === "settings") {
           setSettings(next.settings);

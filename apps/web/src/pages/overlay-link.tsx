@@ -16,6 +16,9 @@ export function OverlayLinkPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [guide, setGuide] = useState<PositionGuide>({ showPositions: false, expiresAt: null });
+  const [guidePending, setGuidePending] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     const controller = new AbortController();
@@ -30,6 +33,35 @@ export function OverlayLinkPage() {
       });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api<PositionGuide>("/api/overlay/guides", { signal: controller.signal })
+      .then((body) => setGuide({ showPositions: body.showPositions, expiresAt: body.expiresAt }))
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!guide.showPositions) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [guide.showPositions]);
+
+  useEffect(() => {
+    if (!guide.showPositions) return;
+    const timer = window.setInterval(() => {
+      void api<PositionGuide>("/api/overlay/guides")
+        .then((body) => setGuide({ showPositions: body.showPositions, expiresAt: body.expiresAt }))
+        .catch(() => undefined);
+    }, 20_000);
+    return () => window.clearInterval(timer);
+  }, [guide.showPositions]);
+
+  const remainingMs = guide.showPositions && guide.expiresAt !== null ? new Date(guide.expiresAt).getTime() - now : 0;
+  const positionRemaining = guide.showPositions ? formatGuideRemaining(remainingMs) : null;
 
   function applyLayout(link: OverlayLink) {
     setCanvas(link.canvas);
@@ -72,6 +104,23 @@ export function OverlayLinkPage() {
       setNotice("位置沒有儲存。請確認區塊都在畫布裡面。");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function onShowPositions(next: boolean) {
+    setGuidePending(true);
+    setNotice(null);
+    try {
+      const body = await api<PositionGuide>("/api/overlay/guides", {
+        method: "PUT",
+        body: JSON.stringify({ showPositions: next }),
+      });
+      setGuide({ showPositions: body.showPositions, expiresAt: body.expiresAt });
+      setNow(Date.now());
+    } catch {
+      setNotice(next ? "沒有打開疊層位置。" : "沒有關閉疊層位置。");
+    } finally {
+      setGuidePending(false);
     }
   }
 
@@ -161,6 +210,10 @@ export function OverlayLinkPage() {
           onSlots={setSlots}
           onSave={() => void saveLayout()}
           saving={saving}
+          showPositions={guide.showPositions && remainingMs > 0}
+          positionRemaining={remainingMs > 0 ? positionRemaining : null}
+          onShowPositions={(next) => void onShowPositions(next)}
+          positionsPending={guidePending}
         />
       ) : null}
 
@@ -190,6 +243,18 @@ function UrlField({ id, label, value, onCopy }: { id: string; label: string; val
       </button>
     </div>
   );
+}
+
+interface PositionGuide {
+  showPositions: boolean;
+  expiresAt: string | null;
+}
+
+function formatGuideRemaining(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
 function withPreview(value: string): string {

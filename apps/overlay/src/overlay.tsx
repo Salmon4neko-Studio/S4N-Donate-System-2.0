@@ -8,6 +8,7 @@ import {
   type DonationAlert,
 } from "s4n-donate-system-2.0-plugin-alerts";
 import { apiOrigin, overlayHttpUrl, overlaySocketUrl } from "./api-origin";
+import { consumeGuideMessage } from "./guides";
 import { noteEvent, readCursor, readSeen } from "./cursor";
 import { overlayStatusLine } from "./status";
 
@@ -53,6 +54,7 @@ export function Overlay({
       socket.addEventListener("open", () => setConnection("open"));
       socket.addEventListener("message", (message) => {
         if (typeof message.data !== "string") return;
+        if (consumeGuideMessage(message.data)) return;
         const next = readSocketMessage(message.data);
         if (next.kind === "settings") {
           setAppearance(parseAlertAppearance(next.settings));

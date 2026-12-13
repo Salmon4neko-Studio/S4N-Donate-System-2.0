@@ -100,16 +100,71 @@ test("saving the donate page requires the operator session and a dashboard origi
     body: JSON.stringify(pageBody({ title: "夜雨的贊助箱", minAmount: 100, presetAmounts: [100, 300] })),
   });
   assert.equal(saved.status, 200);
-  const editor = (await saved.json()) as { title: string; minAmount: number; accentText: string };
+  const editor = (await saved.json()) as { title: string; minAmount: number; accentText: string; siteName: string };
   assert.equal(editor.title, "夜雨的贊助箱");
   assert.equal(editor.minAmount, 100);
   assert.equal(editor.accentText, "#ffffff");
+  assert.equal(editor.siteName, "");
 
   const options = await app.request("/api/donate/options");
-  const listed = (await options.json()) as { minAmount: number; page: { title: string; bio: string } };
+  const listed = (await options.json()) as { minAmount: number; page: { title: string; bio: string; siteName: string | null } };
   assert.equal(listed.minAmount, 100);
   assert.equal(listed.page.title, "夜雨的贊助箱");
+  assert.equal(listed.page.siteName, null);
   assert.equal(listed.page.bio.includes("<script>"), false);
+});
+
+test("donate page site name is optional plain text and is returned to the public page", async () => {
+  const tooLong = validateDonatePageUpdate(pageBody({ siteName: "名".repeat(61) }), null, bounds);
+  assert.equal(tooLong.ok, false);
+  assert.equal(validateDonatePageUpdate(pageBody({ siteName: "第一行\n第二行" }), null, bounds).ok, false);
+  assert.equal(validateDonatePageUpdate(pageBody({ siteName: `有人\u202E藏了字` }), null, bounds).ok, false);
+  assert.equal(donatePageMessage("site_name_invalid", bounds).includes("60"), true);
+  const blank = validateDonatePageUpdate(pageBody({ siteName: "   " }), null, bounds);
+  assert.equal(blank.ok, true);
+  if (blank.ok) assert.equal(blank.value.siteName, null);
+  const markup = validateDonatePageUpdate(pageBody({ siteName: "<b>夜雨</b>" }), null, bounds);
+  assert.equal(markup.ok, true);
+  if (markup.ok) assert.equal(markup.value.siteName, "<b>夜雨</b>");
+
+  const { app } = createTestApp();
+  const cookie = await setupOperator(app);
+  const headers = { origin: TEST_ORIGIN, cookie, "content-type": "application/json" };
+  const named = await app.request("/api/donate/page", {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(pageBody({ siteName: "  夜雨的頻道  " })),
+  });
+  assert.equal(named.status, 200);
+  const editor = (await named.json()) as { siteName: string };
+  assert.equal(editor.siteName, "夜雨的頻道");
+
+  const kept = await app.request("/api/donate/page", {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(pageBody({ title: "夜雨的贊助箱" })),
+  });
+  assert.equal(kept.status, 200);
+  assert.equal(((await kept.json()) as { siteName: string }).siteName, "夜雨的頻道");
+
+  const cleared = await app.request("/api/donate/page", {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(pageBody({ siteName: "" })),
+  });
+  assert.equal(cleared.status, 200);
+  assert.equal(((await cleared.json()) as { siteName: string }).siteName, "");
+
+  const again = await app.request("/api/donate/page", {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(pageBody({ siteName: "夜雨的頻道" })),
+  });
+  assert.equal(again.status, 200);
+  const options = await app.request("/api/donate/options");
+  const listed = (await options.json()) as { page: { siteName: string | null; title: string } };
+  assert.equal(listed.page.siteName, "夜雨的頻道");
+  assert.equal(listed.page.title, DEFAULT_DONATE_TITLE);
 });
 
 function pageBody(overrides: Record<string, unknown> = {}): Record<string, unknown> {

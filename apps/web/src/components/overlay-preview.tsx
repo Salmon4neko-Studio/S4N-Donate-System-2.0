@@ -35,6 +35,10 @@ export function OverlayPreviewPanel({
   onSlots,
   onSave,
   saving,
+  showPositions,
+  positionRemaining,
+  onShowPositions,
+  positionsPending,
 }: {
   pageUrl: string | null;
   width: number;
@@ -44,6 +48,10 @@ export function OverlayPreviewPanel({
   onSlots: (slots: OverlaySlotState[]) => void;
   onSave: () => void;
   saving: boolean;
+  showPositions: boolean;
+  positionRemaining: string | null;
+  onShowPositions: (next: boolean) => void;
+  positionsPending: boolean;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -315,6 +323,23 @@ export function OverlayPreviewPanel({
         ) : (
           <p className="ts-text is-description">橘色區塊是各外掛的位置。拖動後按儲存位置。右下角可以調整大小。</p>
         )}
+
+        <div className="overlay-guide-row">
+          <div className="ts-switch">
+            <input
+              id="overlay-show-positions"
+              type="checkbox"
+              checked={showPositions}
+              disabled={positionsPending}
+              onChange={(event) => onShowPositions(event.target.checked)}
+            />
+            <label htmlFor="overlay-show-positions">在 OBS 顯示疊層位置</label>
+          </div>
+          {positionRemaining !== null ? <p className="ts-text is-description overlay-guide-remaining">剩餘 {positionRemaining}</p> : null}
+        </div>
+        <p className="ts-text is-description">
+          開啟後，已連線的 OBS 疊層會在每個區塊畫上橘色虛線和名稱。拖曳後按儲存位置，外框才會跟著移動。十分鐘後自動關閉。
+        </p>
 
         <div ref={stageRef} className="overlay-preview-stage" data-bg={paint.bg} style={stageStyle}>
           <div ref={canvasRef} className="overlay-preview-canvas" style={{ width, height, transform: scale > 0 ? `scale(${scale})` : undefined }}>

@@ -54,6 +54,7 @@ export function DonateSettingsPage() {
         method: "PUT",
         body: JSON.stringify({
           title: draft.title,
+          siteName: draft.siteName,
           bio: draft.bio,
           accentColor: draft.accentColor,
           backgroundKind: draft.backgroundKind,
@@ -248,6 +249,18 @@ export function DonateSettingsPage() {
 
               <section className="s4n-fields" aria-label="介紹">
                 <h2 className="ts-header">標題、簡介與社群連結</h2>
+                <Field
+                  id="page-site-name"
+                  label="網站名稱"
+                  hint={<Hint>選填，最多 60 字。公開贊助頁的瀏覽器分頁標題，以及分享時的網站名稱。留空則用「S4N 捐款系統」。</Hint>}
+                >
+                  <TextInput
+                    id="page-site-name"
+                    maxLength={60}
+                    value={draft.siteName}
+                    onChange={(event) => patch({ siteName: event.target.value })}
+                  />
+                </Field>
                 <Field id="page-title" label="標題">
                   <TextInput id="page-title" maxLength={60} value={draft.title} onChange={(event) => patch({ title: event.target.value })} required />
                 </Field>

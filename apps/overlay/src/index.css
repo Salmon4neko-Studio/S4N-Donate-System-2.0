@@ -28,6 +28,36 @@
   overflow: hidden;
 }
 
+.overlay-position-guides {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.overlay-position-guide {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed #f28500;
+  pointer-events: none;
+}
+
+.overlay-position-guide span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 0.35rem;
+  background: #f28500;
+  color: #fff;
+  font-family: var(--s4n-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .overlay-hint {
   margin: 0.4rem 0.6rem;
   color: var(--s4n-color-paper-raised);

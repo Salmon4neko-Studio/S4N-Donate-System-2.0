@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { parseTickerSettings, tickerDurationSec } from "s4n-donate-system-2.0-plugin-ticker";
 import { apiOrigin, overlaySocketUrl } from "./api-origin";
+import { consumeGuideMessage } from "./guides";
 import { overlayStatusLine, type OverlayConnection } from "./status";
 
 const PLUGIN_ID = "official.ticker";
@@ -34,6 +35,7 @@ export function TickerOverlay({ token, transparent, preview }: { token: string; 
       socket.addEventListener("open", () => setConnection("open"));
       socket.addEventListener("message", (message) => {
         if (typeof message.data !== "string") return;
+        if (consumeGuideMessage(message.data)) return;
         const next = readSettings(message.data);
         if (next !== null) setSettings(next);
       });

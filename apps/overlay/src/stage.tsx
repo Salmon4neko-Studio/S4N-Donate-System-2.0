@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { apiOrigin } from "./api-origin";
+import { apiOrigin, overlaySocketUrl } from "./api-origin";
 import { ChatOverlay } from "./chat-overlay";
+import { consumeGuideMessage, subscribeGuides, type GuideFrame } from "./guides";
 import { GoalOverlay } from "./goal-overlay";
 import { Overlay } from "./overlay";
 import { overlayStatusLine } from "./status";
@@ -32,6 +33,8 @@ export function OverlayStage({
 }) {
   const [scene, setScene] = useState<SceneView | null>(null);
   const [denied, setDenied] = useState(token === "");
+  const [guides, setGuides] = useState<GuideFrame>({ showPositions: false, expiresAt: null, slots: [] });
+  const [guidesExpired, setGuidesExpired] = useState(false);
   const deniedLine = overlayStatusLine({ preview, kind: "stage-denied" });
   const emptyLine = overlayStatusLine({ preview, kind: "stage-empty" });
 
@@ -69,6 +72,45 @@ export function OverlayStage({
     };
   }, [token]);
 
+  useEffect(() => subscribeGuides(setGuides), []);
+
+  useEffect(() => {
+    if (token === "") return;
+    let socket: WebSocket | null = null;
+    let timer = 0;
+    let closed = false;
+    const connect = () => {
+      socket = new WebSocket(overlaySocketUrl(apiOrigin(), { token, guides: "1" }));
+      socket.addEventListener("message", (message) => {
+        if (typeof message.data === "string") consumeGuideMessage(message.data);
+      });
+      socket.addEventListener("close", (event) => {
+        if (closed || event.code === 4001) return;
+        timer = window.setTimeout(connect, 3000);
+      });
+    };
+    connect();
+    return () => {
+      closed = true;
+      window.clearTimeout(timer);
+      socket?.close();
+    };
+  }, [token]);
+
+  useEffect(() => {
+    setGuidesExpired(false);
+    if (!guides.showPositions || guides.expiresAt === null) return;
+    const delay = Date.parse(guides.expiresAt) - Date.now();
+    if (!Number.isFinite(delay) || delay <= 0) {
+      setGuidesExpired(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setGuidesExpired(true), delay);
+    return () => window.clearTimeout(timer);
+  }, [guides.showPositions, guides.expiresAt]);
+
+  const showGuides = guides.showPositions && !guidesExpired;
+
   return (
     <div className="overlay-stage">
       {denied && deniedLine ? <p className="overlay-hint">{deniedLine}</p> : null}
@@ -94,6 +136,15 @@ export function OverlayStage({
           ) : null}
         </section>
       ))}
+      {showGuides ? (
+        <div className="overlay-position-guides" aria-hidden="true">
+          {guides.slots.map((slot) => (
+            <div key={slot.pluginId} className="overlay-position-guide" style={slotStyle(slot)}>
+              <span>{slot.name}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
