@@ -6,10 +6,12 @@ import { Note } from "@/components/fields";
 import { ApiError, api } from "@/lib/api";
 import {
   DEFAULT_ACCENT,
+  DEFAULT_DOCUMENT_TITLE,
   DEFAULT_DONATE_BIO,
   DEFAULT_DONATE_TITLE,
   DEFAULT_PRESETS,
   accentForeground,
+  donateDocumentTitle,
   type DonateLook,
   type SocialLink,
 } from "@/lib/donate-page";
@@ -17,6 +19,7 @@ import { saveCheckout } from "@/lib/payment";
 
 interface DonatePagePayload {
   title: string;
+  siteName: string | null;
   bio: string;
   accentColor: string;
   accentText: "#ffffff" | "#1a1512";
@@ -69,6 +72,12 @@ export function DonatePage() {
       });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (options === null) return;
+    syncDonateDocument(options.page?.siteName ?? null);
+    return () => syncDonateDocument(null);
+  }, [options]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -156,6 +165,30 @@ function fallbackLook(): DonateLook {
     avatarUrl: null,
     socialLinks: [],
   };
+}
+
+function syncDonateDocument(siteName: string | null): void {
+  const title = donateDocumentTitle(siteName);
+  document.title = title;
+  if (siteName !== null && siteName.trim() !== "") {
+    setMetaProperty("og:site_name", title);
+    setMetaProperty("og:title", title);
+    return;
+  }
+  document.head.querySelector('meta[property="og:site_name"]')?.remove();
+  document.head.querySelector('meta[property="og:title"]')?.remove();
+  document.title = DEFAULT_DOCUMENT_TITLE;
+}
+
+function setMetaProperty(property: string, content: string): void {
+  const selector = `meta[property="${property}"]`;
+  let element = document.head.querySelector(selector);
+  if (!(element instanceof HTMLMetaElement)) {
+    element = document.createElement("meta");
+    element.setAttribute("property", property);
+    document.head.append(element);
+  }
+  element.setAttribute("content", content);
 }
 
 function donateError(error: unknown): string {

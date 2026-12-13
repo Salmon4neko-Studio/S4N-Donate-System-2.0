@@ -5,6 +5,7 @@ import type { SessionEnv } from "../auth/session.js";
 import type { LoadedPlugin } from "../plugins/catalog.js";
 import { shouldForwardToOverlay } from "./audience.js";
 import type { CoreBus, DeliveredEvent } from "./bus.js";
+import type { OverlayGuideHub, OverlayGuideSlot } from "./overlay-guides.js";
 import { collectReplay, parseSince } from "./replay.js";
 
 interface Client {
@@ -16,6 +17,13 @@ interface Client {
   closed: boolean;
   /** Live events wait on this so an enablement read cannot reorder them. */
   chain: Promise<void>;
+  unsubGuides: (() => void) | null;
+}
+
+export interface OverlayPositionGuides {
+  guides: OverlayGuideHub;
+  operatorForToken: (token: string) => Promise<string | null>;
+  readGuideSlots: (operatorId: string) => Promise<OverlayGuideSlot[]>;
 }
 
 export interface OverlaySocketDeps {
@@ -26,6 +34,11 @@ export interface OverlaySocketDeps {
   readPublicSettings: (pluginId: string) => Promise<Record<string, string | number | boolean>>;
   /** Matching events replayed on reconnect. Older ones stay in the log for the dashboard. */
   replayLimit?: number;
+  /**
+   * Position outlines. The same hub the dashboard writes. Every accepted socket
+   * for that operator receives the snapshot, including ones that connect later.
+   */
+  positionGuides?: OverlayPositionGuides;
 }
 
 /**
@@ -115,8 +128,45 @@ export function mountOverlaySocket(app: Hono<SessionEnv>, deps: OverlaySocketDep
 
   function drop(client: Client): void {
     client.closed = true;
+    client.unsubGuides?.();
+    client.unsubGuides = null;
     clients.delete(client);
     lastSnapshot.delete(client);
+  }
+
+  function sendGuide(ws: WSContext, operatorId: string, onFail: () => void): void {
+    const wired = deps.positionGuides;
+    if (wired === undefined) return;
+    const view = wired.guides.read(operatorId);
+    const slots = view.showPositions ? wired.readGuideSlots(operatorId) : Promise.resolve([]);
+    void slots.then(
+      (placed) => {
+        try {
+          ws.send(
+            JSON.stringify({
+              channel: "system",
+              message: "overlay guides",
+              showPositions: view.showPositions,
+              expiresAt: view.expiresAt,
+              remainingMs: view.remainingMs,
+              slots: view.showPositions ? placed : [],
+            }),
+          );
+        } catch {
+          onFail();
+        }
+      },
+      () => onFail(),
+    );
+  }
+
+  function followGuides(ws: WSContext, operatorId: string, onFail: () => void): () => void {
+    const wired = deps.positionGuides;
+    if (wired === undefined) return () => undefined;
+    const push = () => sendGuide(ws, operatorId, onFail);
+    const unsub = wired.guides.subscribe(operatorId, push);
+    push();
+    return unsub;
   }
 
   app.get(
@@ -125,9 +175,35 @@ export function mountOverlaySocket(app: Hono<SessionEnv>, deps: OverlaySocketDep
       const token = c.req.query("token") ?? "";
       const pluginId = c.req.query("plugin") ?? "official.alerts";
       const since = parseSince(c.req.query("since"));
+      const guidesOnly = c.req.query("guides") === "1";
       let client: Client | undefined;
+      let guideUnsub: (() => void) | null = null;
+      let guideClosed = false;
       return {
         async onOpen(_event, ws) {
+          if (guidesOnly) {
+            const wired = deps.positionGuides;
+            let operatorId: string | null = null;
+            try {
+              if (wired !== undefined && token !== "") {
+                operatorId = await wired.operatorForToken(token);
+                if (operatorId !== null && !(await deps.tokenValid(token))) operatorId = null;
+              }
+            } catch {
+              operatorId = null;
+            }
+            if (operatorId === null || guideClosed || wired === undefined) {
+              ws.close(4001, "unauthorized");
+              return;
+            }
+            const id = operatorId;
+            guideUnsub = followGuides(ws, id, () => {
+              guideClosed = true;
+              guideUnsub?.();
+              guideUnsub = null;
+            });
+            return;
+          }
           const plugin = deps.catalog.find((item) => item.manifest.id === pluginId);
           const isOverlay = plugin?.manifest.kind.includes("overlay") === true;
           let valid = false;
@@ -148,6 +224,7 @@ export function mountOverlaySocket(app: Hono<SessionEnv>, deps: OverlaySocketDep
             replaying: true,
             closed: false,
             chain: Promise.resolve(),
+            unsubGuides: null,
           };
           clients.add(client);
           let settings: Record<string, string | number | boolean> = {};
@@ -195,9 +272,25 @@ export function mountOverlaySocket(app: Hono<SessionEnv>, deps: OverlaySocketDep
             );
           } catch {
             drop(client);
+            return;
+          }
+          const connected = client;
+          if (deps.positionGuides !== undefined && connected !== undefined && !connected.closed) {
+            let operatorId: string | null = null;
+            try {
+              operatorId = token === "" ? null : await deps.positionGuides.operatorForToken(token);
+            } catch {
+              operatorId = null;
+            }
+            if (operatorId !== null && !connected.closed) {
+              connected.unsubGuides = followGuides(connected.ws, operatorId, () => drop(connected));
+            }
           }
         },
         onClose() {
+          guideClosed = true;
+          guideUnsub?.();
+          guideUnsub = null;
           if (client !== undefined) drop(client);
         },
       };

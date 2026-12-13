@@ -1,5 +1,16 @@
 /* OBS canvas fit and preview backgrounds. Dashboard chrome stays in the component. */
 
+.overlay-guide-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.overlay-guide-remaining {
+  margin: 0;
+}
+
 .overlay-preview-stage {
   position: relative;
   width: min(100%, calc(70vh * var(--canvas-w) / var(--canvas-h)));

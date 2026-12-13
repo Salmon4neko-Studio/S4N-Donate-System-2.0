@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { accentStyle, donateBackgroundStyle, safeHttps, type DonateLook } from "@/lib/donate-page";
+import { accentStyle, donateBackgroundStyle, donateDocumentTitle, safeHttps, type DonateLook } from "@/lib/donate-page";
 
 export function DonateCanvas({
   look,
@@ -15,6 +15,7 @@ export function DonateCanvas({
   if (variant === "preview") {
     return (
       <aside className="s4n-donate-preview" style={style} data-background={look.background.kind} aria-label="即時預覽">
+        <p className="s4n-donate-preview-tab">{donateDocumentTitle(look.siteName)}</p>
         {card}
       </aside>
     );
