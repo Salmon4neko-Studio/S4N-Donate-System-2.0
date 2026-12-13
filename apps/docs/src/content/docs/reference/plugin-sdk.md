@@ -141,7 +141,7 @@ OBS 只有一條網址。權杖仍是核心核發的疊層權杖，網址上沒�
 
 ## 聊天來源
 
-`ChatSource` 是平台連接器。`official.twitch-chat` 的 `createTwitchChatSource` 是目前的實作。
+`ChatSource` 是平台連接器。`official.twitch-chat` 與 `official.youtube-chat` 都實作它，送出同一份 `s4n.chat.*` 事件。
 
 ```ts
 export interface ChatSource {

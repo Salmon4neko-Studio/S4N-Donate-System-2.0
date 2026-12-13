@@ -15,7 +15,9 @@ import { manifest as opayAtm } from "s4n-donate-system-2.0-plugin-opay-atm";
 import { manifest as opayCvs } from "s4n-donate-system-2.0-plugin-opay-cvs";
 import { manifest as opayBarcode } from "s4n-donate-system-2.0-plugin-opay-barcode";
 import { manifest as ticker } from "s4n-donate-system-2.0-plugin-ticker";
+import { manifest as twitchAlerts } from "s4n-donate-system-2.0-plugin-twitch-alerts";
 import { manifest as twitchChat } from "s4n-donate-system-2.0-plugin-twitch-chat";
+import { manifest as youtubeChat } from "s4n-donate-system-2.0-plugin-youtube-chat";
 import { hasPluginSettingsNav, parseManifest, publicFieldKeys, secretFieldKeys } from "s4n-donate-system-2.0-plugin-sdk";
 import { createOfficialCatalog, createPaymentRegistry } from "./catalog.js";
 
@@ -33,6 +35,8 @@ const manifests = [
   ["alerts", alerts],
   ["chat-overlay", chatOverlay],
   ["twitch-chat", twitchChat],
+  ["youtube-chat", youtubeChat],
+  ["twitch-alerts", twitchAlerts],
   ["goals", goals],
   ["ticker", ticker],
 ] as const;
@@ -58,9 +62,14 @@ test("ECPay and O'Pay declare secret merchant fields and the other plugins do no
     assert.equal(publicFieldKeys(manifest.settingsSchema).length > 0, true);
     assert.equal(hasPluginSettingsNav(manifest), true);
   }
-  assert.deepEqual(secretFieldKeys(twitchChat.settingsSchema).sort(), ["clientId", "clientSecret"]);
+  assert.deepEqual(secretFieldKeys(twitchChat.settingsSchema), []);
   assert.deepEqual(publicFieldKeys(twitchChat.settingsSchema), ["channel"]);
   assert.equal(hasPluginSettingsNav(twitchChat), true);
+  assert.deepEqual(secretFieldKeys(youtubeChat.settingsSchema).sort(), ["clientId", "clientSecret"]);
+  assert.equal(hasPluginSettingsNav(youtubeChat), true);
+  assert.deepEqual(secretFieldKeys(twitchAlerts.settingsSchema), []);
+  assert.equal(twitchAlerts.overlaySlot?.y, 0.28);
+  assert.equal(hasPluginSettingsNav(twitchAlerts), true);
   assert.equal(alerts.overlaySlot?.width, 0.36);
   assert.equal(chatOverlay.overlaySlot?.x, 0.66);
   assert.equal(goals.overlaySlot?.y, 0.04);
@@ -109,10 +118,12 @@ test("chat manifests keep display defaults and do not publish secret defaults", 
 
 test("the official catalog loads one provider per payment method and the twitch source", () => {
   const catalog = createOfficialCatalog();
-  assert.equal(catalog.length, 13);
+  assert.equal(catalog.length, 15);
   assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.tts"), false);
   assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.chat-overlay" && plugin.createChatSource === undefined), true);
   assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.twitch-chat" && plugin.createChatSource !== undefined), true);
+  assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.youtube-chat" && plugin.createChatSource !== undefined), true);
+  assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.twitch-alerts" && plugin.manifest.overlaySlot !== undefined), true);
   assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.opay-barcode" && plugin.createProvider !== undefined), true);
   assert.deepEqual(createPaymentRegistry(catalog).ids().sort(), [
     "official.ecpay",

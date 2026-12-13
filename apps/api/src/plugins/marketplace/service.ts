@@ -19,6 +19,7 @@ import {
   officialRegistryPath,
 } from "./source.js";
 import { OFFICIAL_REGISTRY_PUBLIC_KEY } from "./pinned-key.js";
+import { unsignedBundledPlugins } from "./unsigned.js";
 import type { MarketplaceListing, RegistryPlugin, RegistrySource, RegistrySourceId } from "./types.js";
 
 const KNOWN_PERMISSIONS = new Set<string>(PERMISSIONS);
@@ -458,13 +459,25 @@ export class MarketplaceService {
 
   private async compose(): Promise<MarketplaceListing[]> {
     const records = new Map((await this.deps.installations.list()).map((record) => [record.id, record]));
-    return this.entries.map((entry) => this.toListing(entry, records.get(entry.id) ?? null));
+    const listed = this.entries.map((entry) => this.toListing(entry, records.get(entry.id) ?? null));
+    const signed = new Set(this.entries.map((entry) => entry.id));
+    const extra = unsignedBundledPlugins(signed).map((plugin) =>
+      this.toListing({ ...plugin, source: "official" }, records.get(plugin.id) ?? null),
+    );
+    return [...listed, ...extra];
   }
 
   private async one(id: string): Promise<MarketplaceListing> {
-    const entry = this.entries.find((item) => item.id === id);
+    const entry = this.entries.find((item) => item.id === id) ?? this.unsignedEntry(id);
     if (entry === undefined) throw new MarketplaceError("unknown_plugin");
     return this.toListing(entry, await this.deps.installations.get(id));
+  }
+
+  private unsignedEntry(id: string): CatalogEntry | undefined {
+    const signed = new Set(this.entries.map((entry) => entry.id));
+    const plugin = unsignedBundledPlugins(signed).find((item) => item.id === id);
+    if (plugin === undefined) return undefined;
+    return { ...plugin, source: "official" };
   }
 
   private toListing(entry: CatalogEntry, record: InstallationRecord | null): MarketplaceListing {

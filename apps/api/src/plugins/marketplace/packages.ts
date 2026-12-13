@@ -14,6 +14,8 @@ export const BUNDLED_PLUGIN_FILES: Record<string, string> = {
   "official.alerts": "plugins/alerts/s4n-plugin.json",
   "official.chat-overlay": "plugins/chat-overlay/s4n-plugin.json",
   "official.twitch-chat": "plugins/twitch-chat/s4n-plugin.json",
+  "official.youtube-chat": "plugins/youtube-chat/s4n-plugin.json",
+  "official.twitch-alerts": "plugins/twitch-alerts/s4n-plugin.json",
   "official.goals": "plugins/goals/s4n-plugin.json",
   "official.ticker": "plugins/ticker/s4n-plugin.json",
 };

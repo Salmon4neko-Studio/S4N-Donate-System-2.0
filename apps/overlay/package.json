@@ -17,6 +17,7 @@
     "s4n-donate-system-2.0-plugin-chat-overlay": "workspace:*",
     "s4n-donate-system-2.0-plugin-goals": "workspace:*",
     "s4n-donate-system-2.0-plugin-ticker": "workspace:*",
+    "s4n-donate-system-2.0-plugin-twitch-alerts": "workspace:*",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

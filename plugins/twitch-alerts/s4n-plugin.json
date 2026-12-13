@@ -1,0 +1,140 @@
+{
+  "id": "official.twitch-alerts",
+  "name": "Twitch 訂閱提醒",
+  "version": "0.1.0",
+  "api": "0.1",
+  "description": "用 Twitch EventSub 顯示訂閱、續訂、贈訂與小奇點。這些提醒不是贊助，不會寫入帳本，也不會推進目標。Twitch 應用程式的 Client ID 與 Client Secret 和聊天來源共用，存在廠商層。",
+  "kind": ["overlay", "connector"],
+  "permissions": ["events.subscribe", "events.emit", "overlay.slot", "dashboard.settings", "network"],
+  "entry": {
+    "overlay": "./src/index.ts",
+    "worker": "./src/index.ts"
+  },
+  "overlaySlot": { "x": 0.04, "y": 0.28, "width": 0.36, "height": 0.3 },
+  "settingsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "subscribeEnabled": {
+        "type": "boolean",
+        "title": "顯示新訂閱",
+        "description": "有人新訂閱時顯示。贈訂附帶的個別訂閱不會再跳一次。",
+        "default": true
+      },
+      "subscribeTemplate": {
+        "type": "string",
+        "title": "新訂閱範本",
+        "description": "可用 {name}、{tier}。未知的 {變數} 會原樣留下。輸出是純文字。",
+        "default": "{name} 訂閱了 {tier}",
+        "maxLength": 200
+      },
+      "resubEnabled": {
+        "type": "boolean",
+        "title": "顯示續訂",
+        "description": "有留言的續訂。可用 {name}、{months}、{tier}、{message}。",
+        "default": true
+      },
+      "resubTemplate": {
+        "type": "string",
+        "title": "續訂範本",
+        "description": "可用 {name}、{months}、{tier}、{message}。",
+        "x-s4n-multiline": true,
+        "default": "{name} 續訂 {months} 個月",
+        "maxLength": 200
+      },
+      "giftEnabled": {
+        "type": "boolean",
+        "title": "顯示贈訂",
+        "description": "一次贈送的總數。可用 {name}、{count}、{tier}。",
+        "default": true
+      },
+      "giftTemplate": {
+        "type": "string",
+        "title": "贈訂範本",
+        "description": "可用 {name}、{count}、{tier}。",
+        "default": "{name} 贈送了 {count} 份訂閱",
+        "maxLength": 200
+      },
+      "cheerEnabled": {
+        "type": "boolean",
+        "title": "顯示小奇點",
+        "description": "低於最少小奇點的歡呼不會顯示。可用 {name}、{bits}、{message}。",
+        "default": true
+      },
+      "cheerTemplate": {
+        "type": "string",
+        "title": "小奇點範本",
+        "description": "可用 {name}、{bits}、{message}。",
+        "x-s4n-multiline": true,
+        "default": "{name} 給了 {bits} 個小奇點",
+        "maxLength": 200
+      },
+      "minBits": {
+        "type": "integer",
+        "title": "最少小奇點",
+        "description": "少於這個數字的歡呼不顯示。測試通知不受這欄限制。",
+        "minimum": 1,
+        "maximum": 1000000,
+        "default": 1
+      },
+      "durationMs": {
+        "type": "integer",
+        "title": "顯示時間（毫秒）",
+        "description": "提醒留在畫面上的時間，不含退場。",
+        "minimum": 1000,
+        "maximum": 120000,
+        "default": 8000
+      },
+      "titleColor": {
+        "type": "string",
+        "title": "標題顏色",
+        "description": "使用 #RGB 或 #RRGGBB。",
+        "x-s4n-color": true,
+        "default": "#1a1512"
+      },
+      "bodyColor": {
+        "type": "string",
+        "title": "內文顏色",
+        "description": "使用 #RGB 或 #RRGGBB。",
+        "x-s4n-color": true,
+        "default": "#6b5e56"
+      },
+      "primaryColor": {
+        "type": "string",
+        "title": "通知主色",
+        "description": "強調條與外框。使用 #RGB 或 #RRGGBB。",
+        "x-s4n-color": true,
+        "default": "#f28500"
+      },
+      "secondaryColor": {
+        "type": "string",
+        "title": "通知副色",
+        "description": "卡片底色。使用 #RGB 或 #RRGGBB。",
+        "x-s4n-color": true,
+        "default": "#fbf8f3"
+      },
+      "enterAnimation": {
+        "type": "string",
+        "title": "進場動畫",
+        "description": "系統若設定減少動態，進場與退場都不會播放。",
+        "enum": ["rise", "fade", "slide-left", "slide-right", "bounce", "scale"],
+        "default": "rise"
+      },
+      "exitAnimation": {
+        "type": "string",
+        "title": "退場動畫",
+        "description": "退場是同一個動作的反向。",
+        "enum": ["rise", "fade", "slide-left", "slide-right", "bounce", "scale"],
+        "default": "fade"
+      },
+      "volume": {
+        "type": "integer",
+        "title": "音量",
+        "description": "0 到 100。沒有上傳音效時維持靜音。",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 80
+      }
+    }
+  }
+}

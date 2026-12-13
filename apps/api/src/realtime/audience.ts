@@ -19,6 +19,8 @@ export function overlayPluginFor(event: AnyS4nEvent): string | null {
     case "s4n.media.now_playing":
     case "s4n.plugin.changed":
       return null;
+    case "s4n.twitch.alert":
+      return "official.twitch-alerts";
     default: {
       const unexpected: never = event;
       throw new Error(`unexpected event ${JSON.stringify(unexpected)}`);

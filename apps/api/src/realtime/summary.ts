@@ -43,6 +43,8 @@ export function summarizeEvent(event: DeliveredEvent): string {
       return clip(`語音 · ${plain(event.payload.text, 80)}`);
     case "s4n.media.now_playing":
       return clip(`正在播放 · ${plain(event.payload.title, 60)}`);
+    case "s4n.twitch.alert":
+      return clip(`Twitch 提醒 · ${plain(event.payload.name, 40)}`);
     case "s4n.plugin.changed":
       return clip(pluginChangeSummary(event.payload));
     default: {

@@ -17,6 +17,11 @@ import { createPrismaInstallations } from "./plugins/prisma-installations.js";
 import { createPrismaSecretStore } from "./plugins/prisma-store.js";
 import { createPrismaProviderStore } from "./payments/provider-store.js";
 import { migratePaymentProviderCredentials } from "./payments/provider-credentials.js";
+import { bindYouTubeLiveAuth } from "s4n-donate-system-2.0-plugin-youtube-chat";
+import { TWITCH_CHAT_PLUGIN_ID } from "s4n-donate-system-2.0-plugin-twitch-chat";
+import { createYouTubeAccessTokenProvider } from "./oauth/youtube-token.js";
+import { migrateTwitchAppCredentials, readTwitchAppCredentials } from "./platforms/twitch-credentials.js";
+import { createTwitchAlertsHost } from "./twitch/alerts-host.js";
 import { createReleaseChecker } from "./updates/release-check.js";
 import { readAppVersion } from "./updates/app-version.js";
 import { createBundledMarketplace } from "./plugins/marketplace/service.js";
@@ -69,7 +74,20 @@ async function main(): Promise<void> {
   const marketplace = createBundledMarketplace({ installations, secrets, bus });
   const releaseCheck = createReleaseChecker({ enabled: env.updateCheck, current: readAppVersion() });
 
-  const chatHost = createChatHost({ catalog, installations, secrets, masterKey, bus });
+  bindYouTubeLiveAuth(createYouTubeAccessTokenProvider({ secrets, providerStore, masterKey }));
+  const chatHost = createChatHost({
+    catalog,
+    installations,
+    secrets,
+    masterKey,
+    bus,
+    supplementSecrets: async (pluginId) => {
+      if (pluginId !== TWITCH_CHAT_PLUGIN_ID) return {};
+      await migrateTwitchAppCredentials({ secrets, providerStore, masterKey });
+      return readTwitchAppCredentials(providerStore, masterKey);
+    },
+  });
+  const twitchAlerts = createTwitchAlertsHost({ installations, secrets, providerStore, masterKey, bus });
 
   const ledger = createPrismaLedger(prisma);
   const alertSoundDir =
@@ -143,6 +161,7 @@ async function main(): Promise<void> {
     trustProxy: env.trustProxy,
     onPluginsChanged: (pluginId) => {
       void chatHost.sync();
+      void twitchAlerts.sync();
       if (pluginId === "official.goals") refreshGoal();
     },
     pingDatabase: async () => {
@@ -156,13 +175,16 @@ async function main(): Promise<void> {
   });
 
   void chatHost.sync();
+  void twitchAlerts.sync();
   const chatSync = setInterval(() => {
     void chatHost.sync();
+    void twitchAlerts.sync();
   }, 3_000);
   chatSync.unref();
-  void marketplace.ready().then(() =>
-    migratePaymentProviderCredentials({ secrets, providerStore, masterKey }).catch(() => undefined),
-  );
+  void marketplace.ready().then(() => {
+    void migratePaymentProviderCredentials({ secrets, providerStore, masterKey }).catch(() => undefined);
+    void migrateTwitchAppCredentials({ secrets, providerStore, masterKey }).catch(() => undefined);
+  });
   releaseCheck.start();
   const registryCheck = setInterval(() => {
     void marketplace.check();
@@ -214,6 +236,7 @@ async function main(): Promise<void> {
     stopExpiry();
     stopRetention();
     chatHost.stop();
+    twitchAlerts.stop();
     void bus.close().finally(() => {
       void eventStore.close().finally(() => {
         server.close();

@@ -75,6 +75,16 @@ const samples = {
     title: "track",
     requestedBy: asUntrustedText("donor"),
   },
+  "s4n.twitch.alert": {
+    kind: "cheer",
+    name: asUntrustedText("viewer"),
+    months: null,
+    tier: "",
+    count: null,
+    bits: 100,
+    message: asUntrustedText("hi"),
+    test: true,
+  },
   "s4n.plugin.changed": {
     action: "install",
     pluginId: "official.alerts",

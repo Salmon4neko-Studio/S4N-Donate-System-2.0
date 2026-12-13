@@ -76,7 +76,7 @@ pnpm dev
 
 1. 在外掛頁啟用「Twitch 聊天」與「聊天疊層」。只要其中一個啟用，側欄就會出現聊天設定，連到 `/plugins/official.chat-overlay/settings`。
 2. 那一頁上面是聊天疊層的顯示。下面每個已安裝的聊天室來源各一區。Twitch 填頻道名稱（登入名稱，不含 `#`）。不填 Client ID 也能連線：伺服器使用匿名的 `justinfan` 與公開的 `SCHMOOPIIE`，那不是你的 Twitch 權杖。
-3. 若要頻道與全域徽章圖，在同一個來源區塊的「進階設定」填 Twitch Client ID 與 Client Secret。會加密儲存，畫面只顯示「已設定」或「未設定」。它們用 `S4N_MASTER_KEY` 做 AES-256-GCM，不會出現在 OBS 網址。
+3. 若要頻道與全域徽章圖，在同一個來源區塊的「進階設定」填 Twitch Client ID 與 Client Secret。這組存在廠商層，和 Twitch 訂閱提醒共用。會加密儲存，畫面只顯示「已設定」或「未設定」。它們用 `S4N_MASTER_KEY` 做 AES-256-GCM，不會出現在 OBS 網址。YouTube 聊天也在這一頁，設定方式見 [YouTube 直播聊天](/guides/youtube-chat/)。訂閱與小奇點見 [Twitch 訂閱與小奇點](/guides/twitch-alerts/)。
 4. 同一頁的聊天疊層可以調訊息停留秒數（0 表示一直留著）、最多行數、隱藏機器人、隱藏以 `!` 開頭的指令、關鍵字遮罩（換成同樣長度的 ＊），以及是否同步刪除與封鎖。預設會隱藏 Nightbot、StreamElements、Moobot、Streamlabs、Fossabot。
 5. 「把贊助混進聊天」預設關閉。打開之後，已入帳的贊助與測試贊助會多一行在聊天裡。測試贊助（`s4n.donation.test`）仍然不寫入帳本。
 6. 打開「疊層」。聊天和贊助提醒共用這一條網址。把網址貼進 OBS 的瀏覽器來源，勾選透明背景，寬高跟畫布相同。不要加 `preview=1`，也不要把 Twitch 的任何權杖貼進網址。在畫布上把聊天區塊拖到想要的位置，按儲存位置。

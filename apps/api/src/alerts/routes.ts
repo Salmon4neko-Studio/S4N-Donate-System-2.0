@@ -18,15 +18,21 @@ export function registerAlertSoundRoutes(
     guard: MiddlewareHandler<SessionEnv>;
     overlayOperatorId: (token: string) => Promise<string | null>;
     version: string;
+    /** Defaults to the donation alert plugin. Twitch alerts reuse the same store. */
+    pluginId?: string;
+    overlayPath?: string;
   },
 ): void {
-  app.post("/api/plugins/official.alerts/sound", deps.session, deps.guard, async (c) => {
+  const pluginId = deps.pluginId ?? ALERTS_ID;
+  const overlayPath = deps.overlayPath ?? "/api/overlay/alerts/sound";
+
+  app.post(`/api/plugins/${pluginId}/sound`, deps.session, deps.guard, async (c) => {
     if (deps.alertSounds === undefined) return c.json({ error: "sound_unavailable" }, 503);
     const length = Number(c.req.header("content-length") ?? "0");
     if (Number.isFinite(length) && length > ALERT_SOUND_MAX_BYTES + 8_192) {
       return c.json({ error: "too_large" }, 422);
     }
-    const installed = await requireInstalled(deps.marketplace);
+    const installed = await requireInstalled(deps.marketplace, pluginId);
     if (installed !== true) return c.json({ error: installed }, installed === "plugins_unavailable" ? 503 : 409);
 
     const body = await c.req.parseBody();
@@ -38,7 +44,7 @@ export function registerAlertSoundRoutes(
       return c.json({ error: saved.error === "too_large" ? "too_large" : "invalid_sound" }, 422);
     }
     try {
-      const previous = await replaceSoundName(deps.secrets, deps.version, saved.name);
+      const previous = await replaceSoundName(deps.secrets, pluginId, deps.version, saved.name);
       if (typeof previous === "string" && previous !== saved.name) await deps.alertSounds.remove(previous);
     } catch {
       await deps.alertSounds.remove(saved.name);
@@ -47,12 +53,12 @@ export function registerAlertSoundRoutes(
     return c.json({ configured: true });
   });
 
-  app.delete("/api/plugins/official.alerts/sound", deps.session, deps.guard, async (c) => {
+  app.delete(`/api/plugins/${pluginId}/sound`, deps.session, deps.guard, async (c) => {
     if (deps.alertSounds === undefined) return c.json({ error: "sound_unavailable" }, 503);
-    const installed = await requireInstalled(deps.marketplace);
+    const installed = await requireInstalled(deps.marketplace, pluginId);
     if (installed !== true) return c.json({ error: installed }, installed === "plugins_unavailable" ? 503 : 409);
     try {
-      const previous = await replaceSoundName(deps.secrets, deps.version, null);
+      const previous = await replaceSoundName(deps.secrets, pluginId, deps.version, null);
       if (typeof previous === "string") await deps.alertSounds.remove(previous);
     } catch {
       return c.json({ error: "sound_unavailable" }, 503);
@@ -60,23 +66,23 @@ export function registerAlertSoundRoutes(
     return c.json({ configured: false });
   });
 
-  app.get("/api/plugins/official.alerts/sound", deps.session, async (c) => {
-    return sendConfiguredSound(c, deps.alertSounds, deps.secrets);
+  app.get(`/api/plugins/${pluginId}/sound`, deps.session, async (c) => {
+    return sendConfiguredSound(c, deps.alertSounds, deps.secrets, pluginId);
   });
 
-  app.get("/api/overlay/alerts/sound", async (c) => {
+  app.get(overlayPath, async (c) => {
     c.header("cache-control", "no-store");
     const operatorId = await deps.overlayOperatorId(c.req.query("token") ?? "");
     if (operatorId === null) return c.json({ error: "unauthorized" }, 401);
-    return sendConfiguredSound(c, deps.alertSounds, deps.secrets);
+    return sendConfiguredSound(c, deps.alertSounds, deps.secrets, pluginId);
   });
 }
 
-async function requireInstalled(marketplace: MarketplaceService): Promise<true | string> {
+async function requireInstalled(marketplace: MarketplaceService, pluginId: string): Promise<true | string> {
   await marketplace.ready();
   if (!marketplace.isTrusted()) return true;
   try {
-    const listing = await marketplace.listing(ALERTS_ID);
+    const listing = await marketplace.listing(pluginId);
     if (!listing.installed) return "not_installed";
     return true;
   } catch (error) {
@@ -86,13 +92,18 @@ async function requireInstalled(marketplace: MarketplaceService): Promise<true |
   }
 }
 
-async function replaceSoundName(secrets: SecretStore, version: string, name: string | null): Promise<string | undefined> {
-  const current = await secrets.readPublicSettings(ALERTS_ID);
+async function replaceSoundName(
+  secrets: SecretStore,
+  pluginId: string,
+  version: string,
+  name: string | null,
+): Promise<string | undefined> {
+  const current = await secrets.readPublicSettings(pluginId);
   const previous = current[ALERT_SOUND_FIELD];
   const publicSettings = { ...current };
   if (name === null) delete publicSettings[ALERT_SOUND_FIELD];
   else publicSettings[ALERT_SOUND_FIELD] = name;
-  await secrets.write(ALERTS_ID, { version, publicSettings, secrets: {} });
+  await secrets.write(pluginId, { version, publicSettings, secrets: {} });
   return typeof previous === "string" ? previous : undefined;
 }
 
@@ -100,11 +111,12 @@ async function sendConfiguredSound(
   c: { header: (name: string, value: string) => void; json: (body: unknown, status?: number) => Response },
   sounds: AlertSoundStore | undefined,
   secrets: SecretStore,
+  pluginId: string,
 ): Promise<Response> {
   if (sounds === undefined) return c.json({ error: "sound_unavailable" }, 503);
   let settings: Record<string, string | number | boolean>;
   try {
-    settings = await secrets.readPublicSettings(ALERTS_ID);
+    settings = await secrets.readPublicSettings(pluginId);
   } catch {
     return c.json({ error: "sound_unavailable" }, 503);
   }

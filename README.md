@@ -138,8 +138,10 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 | `official.ticker` | 跑馬燈：純文字，可接最近贊助 |
 | `official.chat-overlay` | 聊天顯示：只訂閱已正規化的聊天事件，不連到任何平台 |
 | `official.twitch-chat` | Twitch 聊天來源：伺服器以匿名 `justinfan` 讀取 IRC |
+| `official.youtube-chat` | YouTube 直播聊天：Data API v3，OAuth 權杖加密儲存 |
+| `official.twitch-alerts` | Twitch 訂閱、續訂、贈訂與小奇點。不是贊助，不寫入帳本 |
 
-提醒、目標、跑馬燈與聊天顯示共用同一條 OBS 網址、同一張畫布。Twitch 的選填 Client ID / Client Secret 會加密儲存，畫面只顯示已設定或未設定，不會出現在 OBS 網址。聊天來源的設定集中在聊天疊層那一頁。
+提醒、目標、跑馬燈、聊天顯示與 Twitch 訂閱提醒共用同一條 OBS 網址、同一張畫布。Twitch 的 Client ID / Client Secret 存在廠商層，聊天徽章與訂閱提醒共用，畫面只顯示已設定或未設定，不會出現在 OBS 網址。聊天來源的設定集中在聊天疊層那一頁。YouTube 與 Twitch 的 OAuth 重新導向網址由 `S4N_DASHBOARD_ORIGIN` 組成，沒有另外的環境變數。
 
 `plugins/example-thanks` 是可編譯的社群疊層範例，未進入官方目錄。這個版本對權限落在疊層與儀表板範圍內的社群外掛，最多只記下安裝狀態，**不會執行其程式**。
 
@@ -149,7 +151,7 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 
 主要設計如下。完整說明見文件站的〈安全性〉。
 
-- **主金鑰與加密儲存：** 伺服器只放一把 `S4N_MASTER_KEY`（標準 Base64，解碼後為 32 位元組）。外掛欄位以 AES-256-GCM 密封，附加驗證資料綁定外掛 id 與欄位名。金流金鑰改綁廠商 id（`ecpay`、`opay`）與欄位名。儀表板只顯示「已設定」或「未設定」，不回傳明文。全零的開發用金鑰在正式環境會拒絕啟動。設 `S4N_UPDATE_CHECK=0` 可關掉 GitHub 發行版檢查。
+- **主金鑰與加密儲存：** 伺服器只放一把 `S4N_MASTER_KEY`（標準 Base64，解碼後為 32 位元組）。外掛欄位以 AES-256-GCM 密封，附加驗證資料綁定外掛 id 與欄位名。金流金鑰改綁廠商 id（`ecpay`、`opay`）與欄位名。Twitch 應用程式金鑰綁 `twitch`。YouTube 與 Twitch 的 OAuth 權杖綁 `oauth.youtube` 與 `oauth.twitch`。儀表板只顯示「已設定」或「未設定」，不回傳明文。全零的開發用金鑰在正式環境會拒絕啟動。設 `S4N_UPDATE_CHECK=0` 可關掉 GitHub 發行版檢查。
 - **官方索引簽章：** `official.json` 以 Ed25519 簽署，公鑰釘在 `apps/api/src/plugins/marketplace/pinned-key.ts`。私鑰不在版本庫。沒有簽章、內容被改、或鑰匙不對的索引都不會被採用。套件摘要是正規化 `s4n-plugin.json` 的 SHA-256。
 - **金流隔離：** 只有允許清單上的官方付款外掛能使用 `payments.provider`、`secrets`、`network`。社群外掛不能成為付款提供者。入帳金額以伺服器訂單為準，不以廠商通知裡的金額覆寫。
 - **認證與工作階段：** 密碼為 Argon2id。Cookie `s4n_session` 為 `httpOnly`、`SameSite=Lax`，正式環境加上 `Secure`。會改變狀態的儀表板請求須通過來源允許清單。付款回呼不看 Origin，改由外掛驗簽。
@@ -174,14 +176,13 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 - [x] 綠界與歐付寶：信用卡、ATM、超商代碼、超商條碼。金鑰一家一份，在金流設定
 - [x] 帳本狀態（待付款、待繳費、已付款、已過期、待人工處理、失敗）
 - [x] 測試贊助（送到疊層，不寫入帳本）
-- [x] 贊助提醒、目標進度、跑馬燈，以及 Twitch 聊天疊層
+- [x] 贊助提醒、目標進度、跑馬燈、Twitch 與 YouTube 聊天，以及 Twitch 訂閱提醒
 - [x] 以 `S4N_MASTER_KEY` 密封外掛金鑰；進階設定只顯示已設定／未設定
 - [x] PostgreSQL 事件紀錄與斷線依序號補齊
 - [x] 正式環境 Compose、Caddy、備份腳本，以及 CI 與 GHCR 映像
 
 ### 規劃中
 
-- [ ] YouTube 聊天來源（事件契約與聊天疊層已預留同一份 `s4n.chat.*` 形狀；不必改顯示外掛）
 - [ ] 贊助頁自訂（版面與外觀由營運者調整）
 - [ ] 多個 API 實例共用的登入限流
 

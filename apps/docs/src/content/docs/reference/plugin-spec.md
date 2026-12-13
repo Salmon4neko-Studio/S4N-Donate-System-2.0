@@ -27,11 +27,13 @@ v1 把聊天拆成兩種外掛：
 | 角色 | 這個版本的 id | `kind` | 做什麼 |
 | --- | --- | --- | --- |
 | 來源 | `official.twitch-chat` | `connector` | 連到平台，送出正規化事件 |
+| 來源 | `official.youtube-chat` | `connector` | 以 YouTube Data API 送出同一份事件 |
 | 顯示 | `official.chat-overlay` | `overlay` | 訂閱那些事件並畫在 OBS |
+| 提醒 | `official.twitch-alerts` | `overlay`、`connector` | EventSub 的訂閱與小奇點，不寫帳 |
 
 來源實作 `s4n-donate-system-2.0-plugin-sdk` 的 `ChatSource`：`start`、`stop`、`applySettings`，並透過 `ChatSourceHost` 發送 `s4n.chat.message`、`s4n.chat.delete`、`s4n.chat.clear`。顯示外掛不匯入任何來源。下一個版本的 YouTube 來源只要實作同一個 `ChatSource` 並註冊進官方目錄，聊天疊層不用改。
 
-Twitch 來源需要 `events.emit`、`secrets` 與 `network`。頻道名稱是一般設定。Client ID 與 Client Secret 是選填，會加密儲存，畫面只顯示已設定或未設定。顯示外掛只要 `events.subscribe`、`overlay.slot`、`dashboard.settings`，自己不連外網。
+Twitch 聊天需要 `events.emit` 與 `network`。頻道名稱是一般設定。Client ID 與 Client Secret 改存在 Twitch 廠商層，畫面只顯示已設定或未設定。YouTube 聊天的用戶端 ID 與密鑰仍是這個外掛的加密欄位。顯示外掛只要 `events.subscribe`、`overlay.slot`、`dashboard.settings`，自己不連外網。
 
 ## 權限
 

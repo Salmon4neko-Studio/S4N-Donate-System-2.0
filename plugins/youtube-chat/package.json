@@ -1,0 +1,22 @@
+{
+  "name": "s4n-donate-system-2.0-plugin-youtube-chat",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/map.test.ts src/broadcast.test.ts src/quota.test.ts"
+  },
+  "dependencies": {
+    "s4n-donate-system-2.0-events": "workspace:*",
+    "s4n-donate-system-2.0-plugin-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "tsx": "^4.23.15",
+    "typescript": "catalog:"
+  }
+}

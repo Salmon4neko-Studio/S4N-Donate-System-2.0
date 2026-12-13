@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
+import { AccountConnect } from "@/components/account-connect";
 import { AlertSettingsPreview } from "@/components/alert-settings-preview";
 import { AlertSoundSettings } from "@/components/alert-sound-settings";
+import { TwitchAlertTests } from "@/components/twitch-alert-tests";
+import { TwitchAppCredentials } from "@/components/twitch-app-credentials";
 import { buttonClass, Note } from "@/components/fields";
 import { GoalSettingsPreview } from "@/components/goal-settings-preview";
 import { UninstallDialog } from "@/components/marketplace-dialogs";
@@ -23,6 +26,7 @@ export function PluginSettingsPage() {
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const alerts = plugin?.id === "official.alerts";
+  const twitchAlerts = plugin?.id === "official.twitch-alerts";
   const goals = plugin?.id === "official.goals";
   const ticker = plugin?.id === "official.ticker";
   const wide = alerts || goals || ticker;
@@ -79,10 +83,19 @@ export function PluginSettingsPage() {
                 <p className="ts-text is-description">這個外掛沒有一般設定。</p>
               )}
               {alerts ? <AlertSoundSettings /> : null}
+              {twitchAlerts ? <AlertSoundSettings pluginId="official.twitch-alerts" /> : null}
+              {twitchAlerts ? <TwitchAlertTests /> : null}
               {secrets ? (
                 <section className="s4n-stack">
                   <h2 className="ts-header">進階設定</h2>
                   <PluginSettingsForm pluginId={plugin.id} scope="secret" />
+                </section>
+              ) : null}
+              {twitchAlerts ? (
+                <section className="s4n-stack">
+                  <h2 className="ts-header">進階設定</h2>
+                  <TwitchAppCredentials />
+                  <AccountConnect provider="twitch" showRedirect={false} />
                 </section>
               ) : null}
               <div className="s4n-choices">

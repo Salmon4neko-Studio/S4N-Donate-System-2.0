@@ -20,6 +20,7 @@ const pluginAuditIsNotPluginEmittable: "s4n.plugin.changed" extends EmitArgument
 const chatIsPluginEmittable: "s4n.chat.message" extends EmitArgument ? true : never = true;
 const chatDeleteIsPluginEmittable: "s4n.chat.delete" extends EmitArgument ? true : never = true;
 const chatClearIsPluginEmittable: "s4n.chat.clear" extends EmitArgument ? true : never = true;
+const twitchAlertIsPluginEmittable: "s4n.twitch.alert" extends EmitArgument ? true : never = true;
 
 export const pluginBusContract = {
   paymentEventsAreNotPluginEmittable,
@@ -30,4 +31,5 @@ export const pluginBusContract = {
   chatIsPluginEmittable,
   chatDeleteIsPluginEmittable,
   chatClearIsPluginEmittable,
+  twitchAlertIsPluginEmittable,
 } as const;
