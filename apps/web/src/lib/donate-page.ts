@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { normalizeHexColor } from "s4n-donate-system-2.0-plugin-sdk";
 
+export { DEFAULT_DOCUMENT_TITLE, donateDocumentTitle } from "./donate-document";
+
 export const DEFAULT_DONATE_TITLE = "送給這位創作者";
 export const DEFAULT_DONATE_BIO =
   "選擇付款方式後，會先在伺服器建立訂單，再前往綠界或歐付寶。信用卡會立刻請款；ATM、超商代碼與超商條碼會先取得繳費資訊。顯示名稱和留言只當文字保存，不會送給金流。";
@@ -35,6 +37,7 @@ export interface DonateBackground {
 
 export interface DonateLook {
   title: string;
+  siteName?: string | null;
   bio: string;
   accentColor: string;
   accentText: "#ffffff" | "#1a1512";
@@ -46,6 +49,7 @@ export interface DonateLook {
 
 export interface DonatePageEditor {
   title: string;
+  siteName: string;
   bio: string;
   accentColor: string;
   accentText: "#ffffff" | "#1a1512";
@@ -112,6 +116,7 @@ export function accentStyle(accentColor: string, accentText: string): CSSPropert
 export function emptyEditor(floor = 30, ceiling = 20_000): DonatePageEditor {
   return {
     title: DEFAULT_DONATE_TITLE,
+    siteName: "",
     bio: DEFAULT_DONATE_BIO,
     accentColor: DEFAULT_ACCENT,
     accentText: WHITE,
@@ -138,6 +143,7 @@ export function lookFromEditor(editor: DonatePageEditor): DonateLook {
   });
   return {
     title: editor.title.trim() === "" ? DEFAULT_DONATE_TITLE : editor.title,
+    siteName: (editor.siteName ?? "").trim() === "" ? null : editor.siteName.trim(),
     bio: editor.bio,
     accentColor,
     accentText: accentForeground(accentColor),

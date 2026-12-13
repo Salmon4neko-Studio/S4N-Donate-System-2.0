@@ -42,6 +42,8 @@ model DonatePage {
   operatorId      String   @id
   operator        Operator @relation(fields: [operatorId], references: [id], onDelete: Cascade)
   title           String
+  /// Optional browser-tab and Open Graph name. Null keeps the built-in title.
+  siteName        String?
   bio             String
   accentColor     String
   backgroundKind  String

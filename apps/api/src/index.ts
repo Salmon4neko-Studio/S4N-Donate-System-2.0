@@ -25,6 +25,8 @@ import { createDurableBus } from "./realtime/bus.js";
 import { mountDashboardSocket } from "./realtime/dashboard-socket.js";
 import { createPostgresEventStore } from "./realtime/postgres-store.js";
 import { mountOverlaySocket } from "./realtime/overlay-socket.js";
+import { canvasPlugins, viewLayout } from "./realtime/overlay-layout.js";
+import { createOverlayGuideHub } from "./realtime/overlay-guides.js";
 import { createPrismaOverlayLayoutStore } from "./realtime/prisma-overlay-layout.js";
 import { decorateOverlaySettings, forgetRetiredGoalSetting, publishGoalProgress } from "./realtime/overlay-state.js";
 import { createAlertSoundStore } from "./alerts/sound.js";
@@ -115,6 +117,8 @@ async function main(): Promise<void> {
     5 * 60 * 1000,
   );
 
+  const layouts = createPrismaOverlayLayoutStore(prisma);
+  const guides = createOverlayGuideHub();
   const app = createApp({
     envName: env.env,
     dashboardOrigin: env.dashboardOrigin,
@@ -133,7 +137,8 @@ async function main(): Promise<void> {
     ledger,
     bus,
     auth,
-    layouts: createPrismaOverlayLayoutStore(prisma),
+    layouts,
+    guides,
     alertSounds,
     donatePages,
     donateAssets,
@@ -144,6 +149,7 @@ async function main(): Promise<void> {
     onPluginsChanged: (pluginId) => {
       void chatHost.sync();
       if (pluginId === "official.goals") refreshGoal();
+      guides.touchAll();
     },
     pingDatabase: async () => {
       try {
@@ -176,6 +182,15 @@ async function main(): Promise<void> {
     replayLimit,
     tokenValid: (token) => auth.overlayTokenValid(token),
     pluginEnabled: async (pluginId) => (await installations.enabledIds()).has(pluginId),
+    positionGuides: {
+      guides,
+      operatorForToken: (token) => auth.overlayOperatorId(token),
+      readGuideSlots: async (operatorId) => {
+        if (!guides.read(operatorId).showPositions) return [];
+        const [stored, enabled] = await Promise.all([layouts.read(operatorId), installations.enabledIds()]);
+        return viewLayout(stored, canvasPlugins(catalog), enabled).slots;
+      },
+    },
     readPublicSettings: async (pluginId) =>
       decorateOverlaySettings(pluginId, await secrets.readPublicSettings(pluginId), ledger),
   });

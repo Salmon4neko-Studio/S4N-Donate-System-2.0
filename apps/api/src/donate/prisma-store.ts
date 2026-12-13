@@ -31,6 +31,7 @@ export function createPrismaDonatePageStore(prisma: PrismaClient, bounds: Donati
 
 function toData(record: DonatePageRecord): {
   title: string;
+  siteName: string | null;
   bio: string;
   accentColor: string;
   backgroundKind: string;
@@ -44,6 +45,7 @@ function toData(record: DonatePageRecord): {
 } {
   return {
     title: record.title,
+    siteName: record.siteName,
     bio: record.bio,
     accentColor: record.accentColor,
     backgroundKind: record.backgroundKind,

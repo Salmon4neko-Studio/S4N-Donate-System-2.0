@@ -15,7 +15,7 @@ description: 拉取要求上跑的檢查，以及推到 GHCR 的映像標籤。
 4. 根目錄的 `package.json` 若有 `lint` 腳本才執行 `pnpm lint`。這個儲存庫目前沒有
 5. `pnpm test`
 
-測試會跑 API、儀表板，以及有 `test` 腳本的外掛。疊層目前沒有測試腳本，遞迴測試會略過它。`DATABASE_URL` 指到工作流程裡的 Postgres，所以事件紀錄的 `LISTEN`/`NOTIFY` 測試會真的跑，不會略過。CI 使用開發用的資料庫密碼，那不是正式環境的密鑰。
+測試會跑 API、儀表板、OBS 疊層，以及有 `test` 腳本的外掛。`DATABASE_URL` 指到工作流程裡的 Postgres，所以事件紀錄的 `LISTEN`/`NOTIFY` 測試會真的跑，不會略過。CI 使用開發用的資料庫密碼，那不是正式環境的密鑰。
 
 ## 映像
 
