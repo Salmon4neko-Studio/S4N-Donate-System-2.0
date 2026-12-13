@@ -1,6 +1,7 @@
 import type { CoreBus } from "../realtime/bus.js";
-import { decryptPluginSecrets } from "../plugins/secrets.js";
 import type { SecretStore } from "../plugins/settings.js";
+import { readPaymentMaterial } from "./provider-credentials.js";
+import type { PaymentProviderStore } from "./provider-store.js";
 import type { PaymentRegistry } from "../plugins/catalog.js";
 import type { Ledger, LedgerOrder } from "./ledger.js";
 
@@ -14,6 +15,7 @@ export async function expireDueOrders(options: {
   ledger: Ledger;
   providers: PaymentRegistry;
   secrets: SecretStore;
+  providerStore: PaymentProviderStore;
   bus: CoreBus;
   masterKey: Buffer;
   limit?: number;
@@ -34,6 +36,7 @@ async function reconcileOne(
   options: {
     providers: PaymentRegistry;
     secrets: SecretStore;
+    providerStore: PaymentProviderStore;
     ledger: Ledger;
     bus: CoreBus;
     masterKey: Buffer;
@@ -45,10 +48,12 @@ async function reconcileOne(
   let secrets: Record<string, string> = {};
   let settings: Record<string, string | number | boolean> = {};
   try {
-    [secrets, settings] = await Promise.all([
-      decryptPluginSecrets(order.providerId, options.secrets, options.masterKey),
-      options.secrets.readPublicSettings(order.providerId),
-    ]);
+    ({ secrets, settings } = await readPaymentMaterial(
+      order.providerId,
+      options.secrets,
+      options.providerStore,
+      options.masterKey,
+    ));
   } catch {
     return "skipped";
   }

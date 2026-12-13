@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { buttonClass, Note } from "@/components/fields";
-import { PluginSettingsForm } from "@/components/plugin-settings-form";
 import { api, type PluginSummary } from "@/lib/api";
-import { usePluginNav } from "@/lib/plugin-nav";
+import { settingsDestination, usePluginNav } from "@/lib/plugin-nav";
 
 const kindLabel: Record<string, string> = {
   overlay: "疊層",
@@ -30,8 +29,7 @@ export function PluginCard({
   const [enabled, setEnabled] = useState(plugin.enabled);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const hasSecrets = plugin.settingsFields.some((field) => field.secret);
-  const hasPublic = plugin.settingsNav;
+  const settings = settingsDestination(plugin);
 
   async function toggle() {
     setPending(true);
@@ -94,6 +92,9 @@ export function PluginCard({
               {plugin.pinned ? "取消釘選" : "釘選此版本"}
             </button>
           ) : null}
+          <Link to={settings.to} className={buttonClass({ variant: "outlined", size: "small" })}>
+            {settings.label}
+          </Link>
           {onUninstall ? (
             <button type="button" className={buttonClass({ variant: "outlined", size: "small" })} disabled={busy} onClick={onUninstall}>
               移除
@@ -107,34 +108,11 @@ export function PluginCard({
           {plugin.author ? ` · ${plugin.author}` : ""}
         </p>
         {plugin.updateAvailable ? <span className="ts-badge is-warning">有更新</span> : null}
-        {plugin.kind.includes("payment") ? (
-          <p className="ts-text is-description">
-            啟用且必填欄位都設定之後，才會出現在贊助頁。密文只顯示已設定或尚未設定。測試站或正式站在側欄的這項設定。
-          </p>
-        ) : null}
-        {hasPublic ? (
-          <p className="ts-text is-description is-small">
-            {enabled ? (
-              <>
-                其餘設定在側欄「外掛」的
-                <Link to={`/plugins/${encodeURIComponent(plugin.id)}/settings`} className="ts-text is-link">
-                  {plugin.name}
-                </Link>
-                。
-              </>
-            ) : (
-              "啟用之後，其餘設定會出現在側欄的外掛選單。"
-            )}
-          </p>
+        {plugin.paymentProvider !== null ? (
+          <p className="ts-text is-description">商店代號、HashKey、HashIV 與環境在金流設定，同一家付款方式共用一組。</p>
         ) : null}
         {notice ? <Note tone="danger">{notice}</Note> : null}
       </div>
-      {hasSecrets ? (
-        <div className="ts-content is-tertiary is-padded s4n-stack" id={`plugin-${plugin.id}-secrets`}>
-          <h3 className="ts-header">密文</h3>
-          <PluginSettingsForm pluginId={plugin.id} scope="secret" />
-        </div>
-      ) : null}
     </article>
   );
 }

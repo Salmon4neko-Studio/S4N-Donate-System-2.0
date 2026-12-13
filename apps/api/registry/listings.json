@@ -150,6 +150,21 @@
     ]
   },
   {
+    "id": "official.opay-barcode",
+    "category": "payment",
+    "author": "S4N",
+    "featured": false,
+    "icon": "credit-card",
+    "changelog": "0.1.0 歐付寶超商條碼。取號後待繳費，付款通知才入帳。",
+    "screenshots": [
+      {
+        "alt": "繳費資訊",
+        "caption": "待繳費",
+        "frame": "checkout"
+      }
+    ]
+  },
+  {
     "id": "official.ticker",
     "category": "overlay",
     "author": "S4N",
@@ -170,7 +185,7 @@
     "author": "S4N",
     "featured": true,
     "icon": "comments",
-    "changelog": "0.1.0 以匿名 justinfan 讀取 Twitch 聊天室。選填的 Client ID 與 Client Secret 只以密文保存。",
+    "changelog": "0.1.0 以匿名 justinfan 讀取 Twitch 聊天室。選填的 Client ID 與 Client Secret 會加密儲存，畫面只顯示已設定或未設定。",
     "screenshots": [
       {
         "alt": "來自 Twitch 的聊天列",

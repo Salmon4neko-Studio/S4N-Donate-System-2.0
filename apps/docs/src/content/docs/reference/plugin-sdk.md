@@ -50,22 +50,22 @@ import { acceptEventId, nextCursor, type S4nEvent } from "s4n-donate-system-2.0-
 | `tts.speak` | 所有外掛 | 舊的權限名稱。沒有語音外掛，也不會朗讀 |
 | `payments.read` | 所有外掛 | 預留的唯讀付款。這個版本沒有讀取 API |
 | `payments.provider` | 僅官方 | 建立結帳表單、驗證回呼。不能寫帳 |
-| `secrets` | 僅官方 | 設定裡可以有密文欄位 |
+| `secrets` | 僅官方 | 設定裡可以有加密欄位 |
 | `network` | 僅官方 | 對外連線 |
 
 `assertPermissionsAllowed(id, permissions, officialIds)` 會拒絕不在允許清單上的外掛請求後三項。官方 id 列在 `OFFICIAL_PLUGIN_IDS`。
 
-## 設定與密文
+## 設定與進階設定
 
 欄位型別是 `string`、`number`、`integer`、`boolean`。可以有 `title`、`description`、`enum`、`minimum`。
 
-`x-s4n-multiline: true` 只給字串，儀表板用多行輸入。`default` 只在尚未儲存時使用。密文欄位不能有 `default`，否則預設值會回到瀏覽器。
+`x-s4n-multiline: true` 只給字串，儀表板用多行輸入。`default` 只在尚未儲存時使用。加密欄位不能有 `default`，否則預設值會回到瀏覽器。
 
-密文欄位加 `x-s4n-secret: true`。沒有這個旗標的欄位就是一般設定。不需要另一個旗標。`secretFieldKeys` 列出密文，`publicFieldKeys` 列出一般設定，`isSecretField` 判斷單一欄位。`hasPluginSettingsNav` 在外掛有一般設定，或 `kind` 含 `overlay` 時為真；儀表板用它決定啟用後要不要出現在側欄「外掛」。
+加密欄位加 `x-s4n-secret: true`。沒有這個旗標的欄位就是一般設定。不需要另一個旗標。`secretFieldKeys` 列出加密欄位，`publicFieldKeys` 列出一般設定，`isSecretField` 判斷單一欄位。`hasPluginSettingsNav` 在外掛有一般設定，或 `kind` 含 `overlay` 時為真；儀表板用它決定啟用後要不要出現在側欄「外掛」。
 
-核心用 `S4N_MASTER_KEY`（32 位元組）做 AES-256-GCM，附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。同一段密文不能挪到別的欄位。
+核心用 `S4N_MASTER_KEY`（32 位元組）做 AES-256-GCM，附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。金流廠商欄位用 `s4n.provider-setting:<providerId>:<fieldKey>`。同一段密封內容不能挪到別的欄位。
 
-外掛頁只編輯密文。徽章只有兩種字：**已設定**、**未設定**。儲存之後的回應沒有明文，也沒有密文。輸入框留空表示保留已經存好的值。一般設定在 `/plugins/:id/settings`，由側欄「外掛」進入。`GET` 與 `PUT /api/plugins/:id/settings` 同時回 `fields`、`secretFields` 與 `publicFields`。只送其中一邊時，必填檢查也只看那一邊，所以可以先存密文、再存環境。
+每個外掛的設定頁是 `/plugins/:id/settings`。公開欄位在上，加密欄位在「進階設定」。徽章只有兩種字：**已設定**、**未設定**。儲存之後的回應沒有明文。輸入框留空表示保留已經存好的值。外掛停用時仍可打開這頁。金流的商店代號與金鑰不在各付款外掛上，改在 `/plugins/payments`，一家廠商一份。聊天來源的欄位在聊天疊層那一頁。`GET` 與 `PUT /api/plugins/:id/settings` 同時回 `fields`、`secretFields` 與 `publicFields`。只送其中一邊時，必填檢查也只看那一邊。
 
 ## 訂閱與發送
 
@@ -124,7 +124,7 @@ export function shouldShow(seen: readonly string[], id: string, cursor: string |
 "overlaySlot": { "x": 0.04, "y": 0.62, "width": 0.36, "height": 0.32 }
 ```
 
-OBS 只有一條網址。權杖仍是核心核發的疊層權杖，網址上沒有外掛密文，也不再靠 `plugin` 選畫面。營運者在疊層頁拖曳後儲存的位置會蓋過這個預設值。位置以比例儲存，畫布改尺寸時區塊跟著縮放。
+OBS 只有一條網址。權杖仍是核心核發的疊層權杖，網址上沒有外掛的加密欄位，也不再靠 `plugin` 選畫面。營運者在疊層頁拖曳後儲存的位置會蓋過這個預設值。位置以比例儲存，畫布改尺寸時區塊跟著縮放。
 
 `kind` 含 `overlay` 但沒有 `overlaySlot` 的外掛不會被排上去。目標與跑馬燈都已經帶了版位。
 
@@ -155,7 +155,7 @@ export interface ChatSource {
 
 `ChatSourceHost` 只有三個方法：`emitMessage`、`emitDelete`、`emitClear`。它們送出 `s4n-donate-system-2.0-events` 的正規化事件。顯示外掛訂閱那些事件，不匯入來源。
 
-`applySettings` 收到一般設定，以及只活在這個程序裡的解密密文。Twitch 的頻道名稱是一般設定。Client ID 與 Client Secret 是密文，選填。沒有填時用匿名 `justinfan`。密文與換到的應用程式權杖不得進 OBS 網址或事件。徽章圖的快取留在程序記憶體，重啟後先顯示文字。
+`applySettings` 收到一般設定，以及只活在這個程序裡的解密後的金鑰。Twitch 的頻道名稱是一般設定。Client ID 與 Client Secret 是選填，會加密儲存，畫面只顯示已設定或未設定。沒有填時用匿名 `justinfan`。加密欄位與換到的應用程式權杖不得進 OBS 網址或事件。徽章圖的快取留在程序記憶體，重啟後先顯示文字。
 
 YouTube 若要加進來，實作同一個 `ChatSource`、送同一份事件，並註冊進官方目錄。聊天疊層不用改。
 
@@ -171,4 +171,4 @@ YouTube 若要加進來，實作同一個 `ChatSource`、送同一份事件，�
 
 綠界與歐付寶的 `notifyBody` 是 `1|OK` 與 `0|Error`。同一筆成功通知再來一次，核心回 `1|OK`，而且不會再插一列入帳事件。簽章通過但交易失敗，訂單改成失敗，只發一次 `s4n.donation.failed`。取號成功不發 `s4n.donation.succeeded`。
 
-外掛拿不到帳本，也看不到別的外掛的密文。正式站不會把模擬付款入帳。回呼網址來自 `S4N_PUBLIC_BASE_URL`，不用這次請求的 Host。`s4n.donation.test` 不建立訂單。
+外掛拿不到帳本，也看不到別的外掛的加密欄位。正式站不會把模擬付款入帳。回呼網址來自 `S4N_PUBLIC_BASE_URL`，不用這次請求的 Host。`s4n.donation.test` 不建立訂單。

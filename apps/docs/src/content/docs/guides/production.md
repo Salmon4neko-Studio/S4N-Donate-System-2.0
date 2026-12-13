@@ -61,7 +61,7 @@ S4N_IMAGE_TAG=latest
 
 `S4N_PUBLIC_BASE_URL` 與 `S4N_DASHBOARD_ORIGIN` 都是 `https://` 加上 `S4N_DOMAIN`，不要帶路徑，也不要寫埠號。付款通知是 `https://donate.example/api/payments/...`，由 Caddy 轉進 API。`S4N_OVERLAY_ORIGIN` 不用寫進 `.env`。`compose.prod.yaml` 設成 `https://` 加上 `S4N_OVERLAY_HOST`。正式環境若沒有這個值，或它和儀表板來源相同，API 會拒絕啟動。`S4N_ENV=production` 與 `S4N_TRUST_PROXY=1` 寫在 Compose 裡，不用放進 `.env`。
 
-主金鑰要另外抄一份到這台機器以外的地方。沒有它，已經密封的綠界、歐付寶與 Twitch 密文解不開。這個版本沒有換鑰流程。
+主金鑰要另外抄一份到這台機器以外的地方。沒有它，已經密封的綠界、歐付寶與 Twitch 的加密欄位解不開。這個版本沒有換鑰流程。`S4N_UPDATE_CHECK=0` 會關掉 GitHub 發行版檢查；不設時，有新版本會在工作台提示，並請在 Coolify 重新部署。
 
 ## 啟動
 

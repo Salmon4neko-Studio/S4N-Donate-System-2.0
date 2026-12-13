@@ -360,24 +360,14 @@ p .ts-text.is-link,
 }
 
 .s4n-seal {
-  display: grid;
+  display: block;
   width: 2.5rem;
   height: 2.5rem;
   flex: none;
-  place-items: center;
-  border: 2px solid var(--s4n-color-orange);
+  object-fit: cover;
   border-radius: 0.45rem;
-  background: var(--s4n-color-orange-soft);
-  background: color-mix(in srgb, var(--ts-primary-500) 12%, var(--ts-gray-50));
-  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ts-primary-500) 18%, transparent);
-  color: var(--ts-primary-700);
-  font-size: 1.15rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1;
 }
 
-.has-dark .s4n-seal,
 .has-dark .s4n-kicker,
 .has-dark .s4n-amount {
   color: var(--ts-primary-400);
@@ -456,11 +446,51 @@ p .ts-text.is-link,
   align-items: flex-start;
   gap: 0.35rem;
   margin-top: auto;
-  padding: 0.5rem 1.15rem 0;
+  padding: 0.5rem 1.15rem 0.75rem;
 }
 
-.s4n-side-foot .ts-text.is-truncated {
-  max-width: 100%;
+/* Ghost buttons use 1.25em horizontal padding and a 2px border. Match that inset. */
+.s4n-side-copy {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding-left: calc(1.25 * var(--ts-font-size-13px, 13px) + 2px);
+  text-align: left;
+}
+
+.s4n-side-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s4n-side-project {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  color: var(--ts-gray-500);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.has-dark .s4n-side-project {
+  color: var(--ts-gray-400);
+}
+
+.s4n-side-links {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.s4n-side-links a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.s4n-side-links a:hover,
+.s4n-side-links a:focus-visible {
+  color: var(--s4n-color-link-hover);
 }
 
 .s4n-main {
@@ -739,14 +769,8 @@ p .ts-text.is-link,
   }
 
   .s4n-side-foot {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    padding-top: 0;
-  }
-
-  .s4n-side-note {
-    flex-basis: 100%;
+    align-items: flex-start;
+    padding-top: 0.75rem;
   }
 
   .s4n-main {
@@ -815,9 +839,28 @@ p .ts-text.is-link,
   object-fit: cover;
 }
 
-.s4n-donate-upload {
-  max-height: 8rem;
-  border-radius: var(--s4n-radius-sm);
+.s4n-donate-upload.is-avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  max-height: none;
+  object-fit: cover;
+  border-radius: var(--s4n-radius-pill);
+  border: 2px solid var(--s4n-color-paper-raised);
+}
+
+.s4n-donate-upload.is-banner {
+  width: 100%;
+  max-height: 11rem;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+.s4n-donate-upload.is-background {
+  width: 100%;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 .s4n-donate-identity {
@@ -984,7 +1027,36 @@ p .ts-text.is-link,
 
 .s4n-store-card,
 .s4n-feature-card {
+  position: relative;
   height: 100%;
+}
+
+.s4n-store-remove {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.s4n-store-remove:hover,
+.s4n-store-remove:focus-visible {
+  color: #ff9a1f;
+  background: color-mix(in srgb, var(--ts-primary-500) 12%, transparent);
+}
+
+.s4n-stage-save {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .s4n-store-card .ts-content,

@@ -74,6 +74,9 @@ importers:
       s4n-donate-system-2.0-plugin-opay-atm:
         specifier: workspace:*
         version: link:../../plugins/opay-atm
+      s4n-donate-system-2.0-plugin-opay-barcode:
+        specifier: workspace:*
+        version: link:../../plugins/opay-barcode
       s4n-donate-system-2.0-plugin-opay-cvs:
         specifier: workspace:*
         version: link:../../plugins/opay-cvs

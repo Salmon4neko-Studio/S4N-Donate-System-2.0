@@ -1,6 +1,7 @@
 import type { CoreBus } from "../realtime/bus.js";
-import { decryptPluginSecrets } from "../plugins/secrets.js";
 import type { SecretStore } from "../plugins/settings.js";
+import { readPaymentMaterial } from "./provider-credentials.js";
+import type { PaymentProviderStore } from "./provider-store.js";
 import type { PaymentRegistry } from "../plugins/catalog.js";
 import type { Ledger } from "./ledger.js";
 import { isTradeNo } from "./trade-no.js";
@@ -10,6 +11,7 @@ export async function reconcileDonation(options: {
   orderId: string;
   providers: PaymentRegistry;
   secrets: SecretStore;
+  providerStore: PaymentProviderStore;
   ledger: Ledger;
   bus: CoreBus;
   masterKey: Buffer;
@@ -32,10 +34,12 @@ export async function reconcileDonation(options: {
   let secrets: Record<string, string> = {};
   let settings: Record<string, string | number | boolean> = {};
   try {
-    [secrets, settings] = await Promise.all([
-      decryptPluginSecrets(options.pluginId, options.secrets, options.masterKey),
-      options.secrets.readPublicSettings(options.pluginId),
-    ]);
+    ({ secrets, settings } = await readPaymentMaterial(
+      options.pluginId,
+      options.secrets,
+      options.providerStore,
+      options.masterKey,
+    ));
   } catch {
     return { status: 503, body: { error: "secrets_unavailable" } };
   }

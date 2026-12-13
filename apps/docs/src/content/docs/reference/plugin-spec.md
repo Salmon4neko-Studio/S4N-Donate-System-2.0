@@ -1,6 +1,6 @@
 ---
 title: 外掛規格 0.1
-description: s4n-plugin.json、權限、密文欄位，以及外掛可以收發的事件。
+description: s4n-plugin.json、權限、加密欄位，以及外掛可以收發的事件。
 ---
 
 每個外掛有一份 `s4n-plugin.json`。`api` 目前只接受 `0.1`。怎麼寫、怎麼測，見 [外掛開發](/guides/plugin-dev/) 與 [外掛 SDK](/reference/plugin-sdk/)。可編譯的範例是 `plugins/example-thanks`。
@@ -14,11 +14,11 @@ description: s4n-plugin.json、權限、密文欄位，以及外掛可以收發�
 | `kind` | `overlay`、`dashboard`、`connector`、`payment`、`processor`，可多個 |
 | `permissions` | 見下方 |
 | `entry` | `overlay`、`dashboard`、`worker` 至少一個路徑 |
-| `settingsSchema` | JSON Schema 物件。密文欄位加 `x-s4n-secret: true` |
+| `settingsSchema` | JSON Schema 物件。加密欄位加 `x-s4n-secret: true` |
 
-`kind` 含 `payment` 時，必須請求 `payments.provider`，並且提供 `entry.worker`。有密文欄位就必須請求 `secrets`。
+`kind` 含 `payment` 時，必須請求 `payments.provider`，並且提供 `entry.worker`。有加密欄位就必須請求 `secrets`。
 
-字串欄位可以加 `x-s4n-multiline: true`，儀表板會用多行輸入。欄位可以有 `default`，但密文欄位不行，否則預設值會被送回瀏覽器。`default` 只在尚未儲存時使用。
+字串欄位可以加 `x-s4n-multiline: true`，儀表板會用多行輸入。欄位可以有 `default`，但加密欄位不行，否則預設值會被送回瀏覽器。`default` 只在尚未儲存時使用。
 
 ## 聊天來源與聊天疊層
 
@@ -31,7 +31,7 @@ v1 把聊天拆成兩種外掛：
 
 來源實作 `s4n-donate-system-2.0-plugin-sdk` 的 `ChatSource`：`start`、`stop`、`applySettings`，並透過 `ChatSourceHost` 發送 `s4n.chat.message`、`s4n.chat.delete`、`s4n.chat.clear`。顯示外掛不匯入任何來源。下一個版本的 YouTube 來源只要實作同一個 `ChatSource` 並註冊進官方目錄，聊天疊層不用改。
 
-Twitch 來源需要 `events.emit`、`secrets` 與 `network`。頻道名稱是一般設定。Client ID 與 Client Secret 是密文，選填。顯示外掛只要 `events.subscribe`、`overlay.slot`、`dashboard.settings`，自己不連外網。
+Twitch 來源需要 `events.emit`、`secrets` 與 `network`。頻道名稱是一般設定。Client ID 與 Client Secret 是選填，會加密儲存，畫面只顯示已設定或未設定。顯示外掛只要 `events.subscribe`、`overlay.slot`、`dashboard.settings`，自己不連外網。
 
 ## 權限
 
@@ -44,7 +44,7 @@ Twitch 來源需要 `events.emit`、`secrets` 與 `network`。頻道名稱是一
 | `tts.speak` | 所有外掛 | 舊的權限名稱。沒有語音外掛 |
 | `payments.read` | 所有外掛 | 唯讀付款資料。這個版本沒有讀取 API |
 | `payments.provider` | 僅官方 | 註冊付款提供者、建立付款、驗證回呼。不能寫帳 |
-| `secrets` | 僅官方 | 設定裡可以有密文欄位 |
+| `secrets` | 僅官方 | 設定裡可以有加密欄位 |
 | `network` | 僅官方 | 對外連線。綠界與歐付寶用它向廠商查單 |
 
 社群外掛的預設是疊層與儀表板設定：`events.subscribe`、`overlay.slot`、`dashboard.settings`。
@@ -75,8 +75,8 @@ Twitch 來源需要 `events.emit`、`secrets` 與 `network`。頻道名稱是一
 
 贊助人名稱、留言、聊天內容與點播者名稱都是不受信任文字。跑馬燈與目標名稱也只當純文字。金額以最小貨幣單位的整數表示。這個骨架把 TWD 的 1 單位訂為新台幣 1 元，因為綠界與歐付寶的金額是整數元。
 
-## 密文欄位
+## 進階設定
 
-在 `settingsSchema.properties` 的欄位上設 `x-s4n-secret: true`。核心加密後存進 `EncryptedPluginSetting`。儀表板的外掛頁只看得到欄位名稱與是否已設定。沒有這個旗標的欄位是一般設定，出現在 `/plugins/:id/settings`。`s4n-donate-system-2.0-plugin-sdk` 的 `secretFieldKeys` 與 `publicFieldKeys` 依這個旗標分開，沒有第二個旗標。
+在 `settingsSchema.properties` 的欄位上設 `x-s4n-secret: true`。核心加密後存進 `EncryptedPluginSetting`。儀表板把這些欄位放在設定頁的「進階設定」，只看得到欄位名稱與是否已設定。沒有這個旗標的欄位是一般設定，出現在同一頁的上方。金流金鑰改存在廠商層。`s4n-donate-system-2.0-plugin-sdk` 的 `secretFieldKeys` 與 `publicFieldKeys` 依這個旗標分開，沒有第二個旗標。
 
 範例見 [範例外掛](/reference/example/)，完整檔案在 `plugins/ecpay/s4n-plugin.json` 與 `plugins/opay/s4n-plugin.json`。

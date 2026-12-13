@@ -21,6 +21,7 @@ export function registerMarketplaceRoutes(
     installations: InstallationStore;
     trustProxy?: boolean;
     onPluginsChanged?: () => void;
+    refreshCoreUpdate?: () => Promise<unknown>;
   },
 ): void {
   const session = deps.session;
@@ -54,7 +55,10 @@ export function registerMarketplaceRoutes(
   });
 
   app.post("/api/marketplace/check", session, guard, limited, async (c) => {
-    const result = await deps.marketplace.check();
+    const [result] = await Promise.all([
+      deps.marketplace.check(),
+      deps.refreshCoreUpdate?.() ?? Promise.resolve(null),
+    ]);
     if (!result.verified) return c.json({ error: "registry_untrusted", reason: deps.marketplace.failure() }, 503);
     return c.json(result);
   });

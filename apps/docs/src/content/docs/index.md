@@ -15,7 +15,7 @@ English. These docs are written in Traditional Chinese. A short English summary 
 
 - 第一位營運者的初次設定、登入、登出與伺服器端工作階段
 - 外掛市集：簽過名的官方索引、權限確認、安裝與更新。見 [外掛市集](/guides/marketplace/)
-- 外掛頁只負責啟用與密文。一般設定在側欄「外掛」，見 [登入、外掛與疊層](/guides/operator/)
+- 外掛頁負責啟用、更新與移除。各項設定在自己的頁面，金流金鑰在「金流設定」，見 [登入、外掛與疊層](/guides/operator/)
 - 測試贊助：送到疊層，不寫入帳本
 - 帳本：待付款、待繳費、已付款、已過期、待人工處理、失敗，可依狀態篩選
 - 贊助頁：綠界的信用卡、ATM 虛擬帳號、超商代碼、超商條碼；歐付寶的信用卡、ATM 虛擬帳號、超商代碼。歐付寶超商條碼先不提供。橫幅、主題色、介紹與最低金額見 [贊助頁客製化](/guides/donate-page/)
@@ -24,7 +24,7 @@ English. These docs are written in Traditional Chinese. A short English summary 
 - 跑馬燈：純文字，可接最近的贊助，跟其他疊層共用畫布
 - Twitch 聊天疊層：跟贊助提醒放在同一條網址、同一張畫布。伺服器以匿名身分讀取聊天室
 - 型別化事件，含 `s4n.donation.test` 與付款成功、失敗。事件寫在 PostgreSQL，斷線可以依序號補上
-- 以 `S4N_MASTER_KEY` 做 AES-256-GCM 的密文儲存
+- 以 `S4N_MASTER_KEY` 做 AES-256-GCM，畫面只顯示已設定或未設定
 - 付款回呼 `/api/payments/:pluginId/callback`。外掛只驗證，核心才寫帳
 
 ## 還沒有的

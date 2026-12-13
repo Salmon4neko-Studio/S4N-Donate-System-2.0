@@ -138,9 +138,9 @@ export function UninstallDialog({
       <h2 id={titleId} className="ts-header is-large">
         移除「{name}」
       </h2>
-      <p className="ts-text is-description">外掛會停用。設定與密文可以留下，之後重新安裝還在。</p>
+      <p className="ts-text is-description">外掛會停用。設定可以留下，之後重新安裝還在。加密欄位會加密儲存，畫面只顯示已設定或未設定。</p>
       <fieldset className="s4n-stack">
-        <legend className="ts-text is-label">設定與密文</legend>
+        <legend className="ts-text is-label">已儲存的設定</legend>
         <label className="ts-radio">
           <input
             type="radio"
@@ -148,7 +148,7 @@ export function UninstallDialog({
             checked={keepData}
             onChange={() => setKeepData(true)}
           />
-          保留設定與密文
+          保留設定
         </label>
         <label className="ts-radio">
           <input
@@ -157,11 +157,11 @@ export function UninstallDialog({
             checked={!keepData}
             onChange={() => setKeepData(false)}
           />
-          刪除設定與密文
+          刪除設定
         </label>
       </fieldset>
       {keepData ? null : (
-        <p className="ts-text is-description">刪除之後，商店代號、HashKey、HashIV 與其他密文都不會留下。這個動作不能復原。</p>
+        <p className="ts-text is-description">刪除之後，商店代號、HashKey、HashIV 與其他加密欄位都不會留下。這個動作不能復原。</p>
       )}
       <div className="s4n-choices">
         <button type="button" className={buttonClass({ variant: "outlined" })} onClick={onClose} disabled={pending}>

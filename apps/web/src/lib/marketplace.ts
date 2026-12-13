@@ -13,7 +13,7 @@ export const permissionCopy: Record<string, { label: string; detail: string }> =
   "tts.speak": { label: "語音", detail: "沒有語音外掛。這個權限不會再被使用。" },
   "payments.read": { label: "讀取付款", detail: "可以讀取付款資料。這個版本沒有讀取 API。" },
   "payments.provider": { label: "付款提供者", detail: "可以建立付款並驗證回呼。仍然不能寫帳。" },
-  secrets: { label: "密鑰", detail: "設定裡可以有密文。畫面只會顯示已設定或未設定。" },
+  secrets: { label: "密鑰", detail: "設定裡可以有加密欄位。會加密儲存，畫面只顯示已設定或未設定。" },
   network: { label: "對外網路", detail: "可以向金流或平台連線。" },
 };
 

@@ -10,6 +10,7 @@ export const BUNDLED_PLUGIN_FILES: Record<string, string> = {
   "official.opay": "plugins/opay/s4n-plugin.json",
   "official.opay-atm": "plugins/opay-atm/s4n-plugin.json",
   "official.opay-cvs": "plugins/opay-cvs/s4n-plugin.json",
+  "official.opay-barcode": "plugins/opay-barcode/s4n-plugin.json",
   "official.alerts": "plugins/alerts/s4n-plugin.json",
   "official.chat-overlay": "plugins/chat-overlay/s4n-plugin.json",
   "official.twitch-chat": "plugins/twitch-chat/s4n-plugin.json",
@@ -24,9 +25,23 @@ export function repoRoot(): string {
 }
 
 export function readBundledManifest(pluginId: string, root = repoRoot()): { version: string; digest: string } {
+  const bundled = readBundledPlugin(pluginId, root);
+  return { version: bundled.version, digest: bundled.digest };
+}
+
+export function readBundledPlugin(
+  pluginId: string,
+  root = repoRoot(),
+): { version: string; digest: string; permissions: string[] } {
   const relative = BUNDLED_PLUGIN_FILES[pluginId];
   if (relative === undefined) throw new Error("not bundled");
-  const parsed = JSON.parse(readFileSync(resolve(root, relative), "utf8")) as { version?: unknown };
+  const parsed = JSON.parse(readFileSync(resolve(root, relative), "utf8")) as {
+    version?: unknown;
+    permissions?: unknown;
+  };
   if (typeof parsed.version !== "string") throw new Error("manifest version");
-  return { version: parsed.version, digest: digestManifest(parsed) };
+  const permissions = Array.isArray(parsed.permissions)
+    ? parsed.permissions.filter((item): item is string => typeof item === "string")
+    : [];
+  return { version: parsed.version, digest: digestManifest(parsed), permissions };
 }

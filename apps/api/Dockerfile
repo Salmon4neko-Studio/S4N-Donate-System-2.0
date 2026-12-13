@@ -16,6 +16,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter s4n-donate-system-2.0-api db:generate
 RUN pnpm --filter s4n-donate-system-2.0-api deploy --legacy --prod /out
+RUN node -e "const fs=require('fs'); const version=JSON.parse(fs.readFileSync('/src/package.json','utf8')).version; fs.writeFileSync('/out/app-version.json', JSON.stringify({version}));"
 RUN rm -rf /out/generated && cp -a apps/api/generated /out/generated
 RUN mkdir -p /out/plugins && cp -a plugins/. /out/plugins/
 COPY apps/api/docker-entrypoint.sh /out/docker-entrypoint.sh

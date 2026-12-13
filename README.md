@@ -34,7 +34,7 @@ flowchart TB
     ledger["帳本 Donation"]
     events["EventLog<br/>LISTEN / NOTIFY"]
     market["外掛市集"]
-    secrets["S4N_MASTER_KEY<br/>AES-256-GCM 密文"]
+    secrets["S4N_MASTER_KEY<br/>AES-256-GCM 加密儲存"]
   end
 
   subgraph shared["共用套件"]
@@ -123,8 +123,9 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 | `official.opay` | 歐付寶信用卡（一次付清） |
 | `official.opay-atm` | 歐付寶 ATM 虛擬帳號 |
 | `official.opay-cvs` | 歐付寶超商代碼 |
+| `official.opay-barcode` | 歐付寶超商條碼 |
 
-`plugins/opay-barcode`（歐付寶超商條碼）已有原始碼，但**尚未列入官方索引**，這個版本也不會被核心載入。
+歐付寶超商條碼已由核心載入。商店代號、HashKey、HashIV 與環境在儀表板「金流設定」，綠界一份、歐付寶一份。簽名索引 `official.json` 仍要維護者重新簽名後，市集才會列出新的清單文字。
 
 付款通知與瀏覽器導回走 `/api/payments/:pluginId/callback` 與 `/return`。外掛以常數時間比對檢查碼並核對商店代號與付款方式；核心只在金額等於伺服器訂單、且廠商交易編號一致時入帳。取號（ATM／超商）只把訂單改為待繳費，不入帳、不送提醒。
 
@@ -138,7 +139,7 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 | `official.chat-overlay` | 聊天顯示：只訂閱已正規化的聊天事件，不連到任何平台 |
 | `official.twitch-chat` | Twitch 聊天來源：伺服器以匿名 `justinfan` 讀取 IRC |
 
-提醒、目標、跑馬燈與聊天顯示共用同一條 OBS 網址、同一張畫布。Twitch 的選填 Client ID / Client Secret 以密文保存，不會出現在 OBS 網址。
+提醒、目標、跑馬燈與聊天顯示共用同一條 OBS 網址、同一張畫布。Twitch 的選填 Client ID / Client Secret 會加密儲存，畫面只顯示已設定或未設定，不會出現在 OBS 網址。聊天來源的設定集中在聊天疊層那一頁。
 
 `plugins/example-thanks` 是可編譯的社群疊層範例，未進入官方目錄。這個版本對權限落在疊層與儀表板範圍內的社群外掛，最多只記下安裝狀態，**不會執行其程式**。
 
@@ -148,7 +149,7 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 
 主要設計如下。完整說明見文件站的〈安全性〉。
 
-- **主金鑰與密文：** 伺服器只放一把 `S4N_MASTER_KEY`（標準 Base64，解碼後為 32 位元組）。外掛密鑰以 AES-256-GCM 密封，附加驗證資料綁定外掛 id 與欄位名，密文不能挪到別的欄位。儀表板只顯示「已設定」或「未設定」，不回傳明文或密文。全零的開發用金鑰在正式環境會拒絕啟動。
+- **主金鑰與加密儲存：** 伺服器只放一把 `S4N_MASTER_KEY`（標準 Base64，解碼後為 32 位元組）。外掛欄位以 AES-256-GCM 密封，附加驗證資料綁定外掛 id 與欄位名。金流金鑰改綁廠商 id（`ecpay`、`opay`）與欄位名。儀表板只顯示「已設定」或「未設定」，不回傳明文。全零的開發用金鑰在正式環境會拒絕啟動。設 `S4N_UPDATE_CHECK=0` 可關掉 GitHub 發行版檢查。
 - **官方索引簽章：** `official.json` 以 Ed25519 簽署，公鑰釘在 `apps/api/src/plugins/marketplace/pinned-key.ts`。私鑰不在版本庫。沒有簽章、內容被改、或鑰匙不對的索引都不會被採用。套件摘要是正規化 `s4n-plugin.json` 的 SHA-256。
 - **金流隔離：** 只有允許清單上的官方付款外掛能使用 `payments.provider`、`secrets`、`network`。社群外掛不能成為付款提供者。入帳金額以伺服器訂單為準，不以廠商通知裡的金額覆寫。
 - **認證與工作階段：** 密碼為 Argon2id。Cookie `s4n_session` 為 `httpOnly`、`SameSite=Lax`，正式環境加上 `Secure`。會改變狀態的儀表板請求須通過來源允許清單。付款回呼不看 Origin，改由外掛驗簽。
@@ -170,11 +171,11 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 
 - [x] 模組化單體與外掛市集（簽過名的官方索引、權限確認、安裝與更新）
 - [x] 營運者初次設定、登入，以及伺服器端工作階段
-- [x] 綠界與歐付寶：信用卡、ATM、超商代碼；綠界超商條碼
+- [x] 綠界與歐付寶：信用卡、ATM、超商代碼、超商條碼。金鑰一家一份，在金流設定
 - [x] 帳本狀態（待付款、待繳費、已付款、已過期、待人工處理、失敗）
 - [x] 測試贊助（送到疊層，不寫入帳本）
 - [x] 贊助提醒、目標進度、跑馬燈，以及 Twitch 聊天疊層
-- [x] 以 `S4N_MASTER_KEY` 密封外掛密鑰；密文欄位只顯示已設定／未設定
+- [x] 以 `S4N_MASTER_KEY` 密封外掛金鑰；進階設定只顯示已設定／未設定
 - [x] PostgreSQL 事件紀錄與斷線依序號補齊
 - [x] 正式環境 Compose、Caddy、備份腳本，以及 CI 與 GHCR 映像
 

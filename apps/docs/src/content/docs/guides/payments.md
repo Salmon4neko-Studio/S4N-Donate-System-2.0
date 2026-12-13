@@ -16,7 +16,11 @@ S4N_DONATION_MAX_TWD=20000
 
 ## 要填的欄位
 
-每個金流外掛的欄位都一樣。三個密文用 `S4N_MASTER_KEY` 做 AES-256-GCM，填在外掛頁，只顯示「已設定」或「未設定」。`environment` 不是密文，在側欄「外掛」裡該付款方式的設定頁（`/plugins/{id}/settings`）。外掛要先啟用，選單才會列出它。
+商店代號、HashKey、HashIV 與環境改在側欄「外掛」裡的「金流設定」（`/plugins/payments`），一家廠商一份。綠界的信用卡、ATM、超商代碼、超商條碼共用綠界那一組；歐付寶四種方式共用歐付寶那一組。至少啟用一種方式，那一家的欄位才會出現。
+
+三個金鑰用 `S4N_MASTER_KEY` 做 AES-256-GCM，附加驗證資料是 `s4n.provider-setting:<providerId>:<fieldKey>`（`ecpay` 或 `opay`）。會加密儲存，畫面只顯示「已設定」或「未設定」。`environment` 也是一家一份，`stage` 或 `production`。
+
+舊版若把金鑰存在各付款外掛上，API 啟動時會解密後抄到這一家。有填「綠界信用卡」或「歐付寶信用卡」就用那一組，否則用第一個欄位齊的方式。舊的各外掛資料這次先留著，讀者改讀這一家。
 
 | 欄位 | 說明 |
 | --- | --- |
@@ -25,7 +29,7 @@ S4N_DONATION_MAX_TWD=20000
 | HashIV | 廠商後台的 HashIV |
 | 環境 | `stage` 測試站，或 `production` 正式站 |
 
-綠界與歐付寶要各填各的。信用卡、ATM、超商代碼、超商條碼也要各自啟用。同一家廠商的幾種方式可以用同一組商店代號，但每份外掛各自存一份密文。
+信用卡、ATM、超商代碼、超商條碼仍要各自啟用。外掛總覽不再出現各方式的金鑰表單，卡片上是「前往金流設定」。
 
 ## 公開網址
 
@@ -76,7 +80,7 @@ S4N_PUBLIC_BASE_URL=https://donate.example
 
 1. 到綠界加入會員，開通信用卡。
 2. 廠商後台的系統介接設定取得 MerchantID、HashKey、HashIV。
-3. 外掛頁啟用「綠界信用卡」，在同一頁儲存商店代號、HashKey、HashIV。側欄「外掛」裡的「綠界信用卡」再選測試站或正式站，儲存。
+3. 側欄「金流設定」啟用「信用卡」，在同一頁儲存商店代號、HashKey、HashIV，並選測試站或正式站。
 
 測試站（文件上的公開資料，沒有 3D 驗證）：
 
@@ -95,7 +99,7 @@ S4N_PUBLIC_BASE_URL=https://donate.example
 
 ## 綠界 ATM `official.ecpay-atm`
 
-啟用「綠界 ATM」，填同一組或另一組商店代號。表單的 `ChoosePayment` 是 `ATM`，`ExpireDate` 是 `3`（天）。
+在金流設定啟用「ATM」。金鑰沿用綠界那一組。表單的 `ChoosePayment` 是 `ATM`，`ExpireDate` 是 `3`（天）。
 
 取號通知的 `RtnCode` 為 `2` 才算成功，並帶銀行代碼 `BankCode` 與虛擬帳號 `vAccount`。觀眾會看到繳費資訊頁：銀行代碼、帳號、金額、期限，以及複製按鈕。付款完成的 ReturnURL 仍是 `RtnCode=1`，這時才入帳並送提醒。
 
@@ -103,13 +107,13 @@ S4N_PUBLIC_BASE_URL=https://donate.example
 
 ## 綠界超商代碼 `official.ecpay-cvs`
 
-啟用「綠界超商代碼」。`ChoosePayment` 是 `CVS`，`StoreExpireDate` 是 `10080`（分鐘）。
+在金流設定啟用「超商代碼」。`ChoosePayment` 是 `CVS`，`StoreExpireDate` 是 `10080`（分鐘）。
 
 取號成功的 `RtnCode` 是 `10100073`，繳費代碼在 `PaymentNo`。繳費資訊頁給觀眾這組代碼、金額和期限。
 
 ## 綠界超商條碼 `official.ecpay-barcode`
 
-啟用「綠界超商條碼」。`ChoosePayment` 是 `BARCODE`，`StoreExpireDate` 是 `7`（天）。
+在金流設定啟用「超商條碼」。`ChoosePayment` 是 `BARCODE`，`StoreExpireDate` 是 `7`（天）。
 
 取號成功同樣是 `RtnCode` `10100073`。廠商只回三段號碼 `Barcode1`、`Barcode2`、`Barcode3`，不回條碼圖。繳費資訊頁把三段號碼分開，並可複製。請告訴觀眾不要重複繳費。
 
@@ -122,7 +126,7 @@ S4N_PUBLIC_BASE_URL=https://donate.example
 | 信用卡 | `official.opay` |
 | ATM | `official.opay-atm` |
 | 超商代碼 | `official.opay-cvs` |
-| 超商條碼 | 先不提供。程式留在 `plugins/opay-barcode`，沒有放進官方索引，贊助頁不會出現 |
+| 超商條碼 | `official.opay-barcode` |
 
 歐付寶公開的測試商店與綠界那組無 3D 的測試商店相同：MerchantID `2000132`、HashKey `5294y06JbISpM5x9`、HashIV `v77hoKGq4kWxNNIS`。測試卡同樣是 `4311-9522-2222-2222` / 安全碼 `222`。
 
@@ -133,7 +137,7 @@ S4N_PUBLIC_BASE_URL=https://donate.example
 
 歐付寶超商代碼的 `StoreExpireDate` 在大於 100 時以分鐘計，所以同樣送 `10080`。ATM 的 `ExpireDate` 是天數 `3`。取號與付款的 `RtnCode` 規則與綠界相同。
 
-歐付寶超商條碼先關掉。公開的付款方式表以信用卡、ATM、超商代碼為主，所以 `official.opay-barcode` 不在簽名索引裡，也不能安裝，贊助頁不會列出它。綠界超商條碼仍然可用。
+歐付寶超商條碼已註冊。程式在 `plugins/opay-barcode`，金流設定可以啟用。簽名索引 `official.json` 要由維護者重新簽名後，市集才會列出它。綠界超商條碼仍然可用。
 
 ## 檢查碼
 

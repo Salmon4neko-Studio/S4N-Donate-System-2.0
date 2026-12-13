@@ -83,6 +83,28 @@ model PluginInstallation {
   permissions    Json                     @default("[]")
 }
 
+/// Payment credentials shared by every method of one provider (ecpay or opay).
+/// Sealed with AES-256-GCM. The AAD is s4n.provider-setting:<providerId>:<fieldKey>.
+/// Dashboard reads never select the ciphertext columns.
+model PaymentProviderSecret {
+  providerId String
+  fieldKey   String
+  ciphertext Bytes
+  iv         Bytes
+  authTag    Bytes
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@id([providerId, fieldKey])
+}
+
+/// Non-secret payment provider settings. `environment` is stage or production.
+model PaymentProviderConfig {
+  providerId  String   @id
+  environment String?
+  updatedAt   DateTime @updatedAt
+}
+
 /// Plugin secrets sealed with AES-256-GCM under S4N_MASTER_KEY.
 /// Dashboard reads never select these columns.
 model EncryptedPluginSetting {

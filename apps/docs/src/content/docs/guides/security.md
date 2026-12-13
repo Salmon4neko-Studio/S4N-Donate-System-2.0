@@ -1,13 +1,13 @@
 ---
 title: 安全性
-description: 主金鑰、密文設定、營運者工作階段、疊層權杖與回呼記帳。
+description: 主金鑰、加密設定、營運者工作階段、疊層權杖與回呼記帳。
 ---
 
-## 主金鑰與密文
+## 主金鑰與加密儲存
 
-伺服器環境只放一把 `S4N_MASTER_KEY`。它必須是標準 Base64，解出來剛好 32 位元組。外掛的 MerchantID、HashKey、HashIV 在寫入時以 AES-256-GCM 密封，附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`，所以同一段密文不能挪到別的欄位。
+伺服器環境只放一把 `S4N_MASTER_KEY`。它必須是標準 Base64，解出來剛好 32 位元組。金鑰在寫入時以 AES-256-GCM 密封。外掛欄位的附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。綠界與歐付寶改存在廠商層，附加驗證資料是 `s4n.provider-setting:<providerId>:<fieldKey>`（`ecpay` 或 `opay`）。同一段密封內容不能挪到別的欄位。
 
-儀表板與 `GET /api/plugins/:id/settings` 只回「這個欄位是密文、是否已設定」。那個回應不會帶明文，也不會帶密文本身。解密只發生在核心記憶體裡，用來簽名或驗證。
+儀表板只回「已設定」或「未設定」。那個回應不會帶明文，也不會帶加密欄位本身。解密只發生在核心記憶體裡，用來簽名或驗證。
 
 全零的開發金鑰在 `S4N_ENV=production` 會拒絕啟動。
 
@@ -16,7 +16,7 @@ description: 主金鑰、密文設定、營運者工作階段、疊層權杖與�
 路由是 `POST /api/payments/:pluginId/callback`。瀏覽器導回是另一條 `POST /api/payments/:pluginId/return`，驗證通過後改導向贊助結果頁，不把金流的原始參數留給前端。
 
 1. 核心找出已註冊的付款外掛。社群外掛或不在清單裡的 id 不會進到記帳。
-2. 核心解密該外掛的密鑰，連同不含密文的環境設定交給外掛。
+2. 核心解密該廠商的金鑰，連同環境設定交給外掛。金鑰不會出現在回應裡。
 3. 外掛用常數時間比對 CheckMacValue，並核對 MerchantID 與付款方式。簽章或商店代號不符就拒絕。
 4. 外掛回傳訂單編號、供應商參考號，以及簽章裡的金額。
 5. 核心只在金額等於當初建立的訂單、而且廠商交易編號與取號時記下的相同（若已有）時入帳。帳本與 `s4n.donation.succeeded` 用的是訂單金額。金額不符不會入帳。
@@ -52,7 +52,7 @@ description: 主金鑰、密文設定、營運者工作階段、疊層權杖與�
 
 金流外掛只允許官方索引裡點名的方式：綠界與歐付寶的信用卡、ATM、超商代碼，以及綠界超商條碼。歐付寶超商條碼先不放進索引。社群外掛要能記下安裝，權限必須全在疊層與儀表板那一組，而且這個版本仍不執行它的程式。
 
-安裝、更新、移除與權限變更會寫進 `s4n.plugin.changed`。內容只有 id、版本與權限名稱。設定值與密文不會進事件紀錄，這類事件也不會送到 OBS。細節見 [外掛市集](/guides/marketplace/)。
+安裝、更新、移除與權限變更會寫進 `s4n.plugin.changed`。內容只有 id、版本與權限名稱。設定值與加密欄位不會進事件紀錄，這類事件也不會送到 OBS。細節見 [外掛市集](/guides/marketplace/)。
 
 ## 營運者認證
 
@@ -78,7 +78,7 @@ OBS 不帶登入 Cookie。疊層網址帶一組每個營運者一枚的權杖。
 
 贊助提醒與聊天疊層共用這一組權杖，也共用這一條網址。網址上不再用 `plugin` 選擇畫面。舊網址若還帶著 `plugin`，會打開同一張畫布。Twitch 的 Client ID 與 Client Secret 若有填，跟綠界金鑰一樣密封在 `EncryptedPluginSetting`，附加驗證資料仍是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。儀表板只看得到「已設定」或「未設定」。解密只發生在 API 程序裡，用來向 Twitch 換應用程式權杖並抓徽章；那個應用程式權杖不會寫進 OBS 網址、事件、設定 API，或疊層的 `/api/overlay/scene` 回應。
 
-`/api/overlay/scene` 只認網址上的權杖，不看登入 Cookie。它回傳畫布尺寸，以及已啟用且宣告了版位的外掛名稱與比例，沒有外掛設定，也沒有密文。
+`/api/overlay/scene` 只認網址上的權杖，不看登入 Cookie。它回傳畫布尺寸，以及已啟用且宣告了版位的外掛名稱與比例，沒有外掛設定，也沒有加密欄位。
 
 沒有填 Client ID 時，聊天仍可用匿名 `justinfan` 讀取。送去 `irc-ws.chat.twitch.tv` 的 `PASS` 是 Twitch 公開的匿名密碼 `SCHMOOPIIE`，不是營運者的 OAuth 權杖，也不是 Client Secret。表情圖網址只接受 `https://static-cdn.jtvnw.net/`。聊天文字在疊層以文字節點繪製。
 
@@ -86,7 +86,7 @@ OBS 不帶登入 Cookie。疊層網址帶一組每個營運者一枚的權杖。
 
 `EventLog` 跟 `Donation` 是兩張表。測試贊助只進事件紀錄。寫入前會拒絕名稱像 `hashKey`、`clientSecret`、`password`、`token` 這類的欄位，錯誤訊息只指出欄位名稱，不帶值。
 
-疊層仍用雜湊過的疊層權杖，不改用工作階段 Cookie。工作台的即時連線才使用 `s4n_session`。送給瀏覽器的是事件本身或一行摘要，不是外掛密文。
+疊層仍用雜湊過的疊層權杖，不改用工作階段 Cookie。工作台的即時連線才使用 `s4n_session`。送給瀏覽器的是事件本身或一行摘要，不是外掛的加密欄位。
 
 同一筆贊助的同一種事件只保留一列。金流重複通知時，疊層不會因為第二列再響一次。細節與多程序的 `LISTEN`/`NOTIFY` 見 [事件紀錄](/guides/events/)。
 

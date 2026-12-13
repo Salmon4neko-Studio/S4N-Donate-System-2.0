@@ -15,6 +15,10 @@ import { createPrismaLedger } from "./payments/prisma-ledger.js";
 import { createOfficialCatalog, createPaymentRegistry } from "./plugins/catalog.js";
 import { createPrismaInstallations } from "./plugins/prisma-installations.js";
 import { createPrismaSecretStore } from "./plugins/prisma-store.js";
+import { createPrismaProviderStore } from "./payments/provider-store.js";
+import { migratePaymentProviderCredentials } from "./payments/provider-credentials.js";
+import { createReleaseChecker } from "./updates/release-check.js";
+import { readAppVersion } from "./updates/app-version.js";
 import { createBundledMarketplace } from "./plugins/marketplace/service.js";
 import { createChatHost } from "./chat/host.js";
 import { createDurableBus } from "./realtime/bus.js";
@@ -61,7 +65,9 @@ async function main(): Promise<void> {
   const auth = createAuthService({ store: createPrismaAuthStore(prisma), masterKey });
   const installations = createPrismaInstallations(prisma);
   const secrets = createPrismaSecretStore(prisma);
+  const providerStore = createPrismaProviderStore(prisma);
   const marketplace = createBundledMarketplace({ installations, secrets, bus });
+  const releaseCheck = createReleaseChecker({ enabled: env.updateCheck, current: readAppVersion() });
 
   const chatHost = createChatHost({ catalog, installations, secrets, masterKey, bus });
 
@@ -102,6 +108,7 @@ async function main(): Promise<void> {
         ledger,
         providers,
         secrets,
+        providerStore,
         bus,
         masterKey,
       }).then(() => undefined),
@@ -119,8 +126,10 @@ async function main(): Promise<void> {
     catalog,
     providers,
     secrets,
+    providerStore,
     installations,
     marketplace,
+    releaseCheck,
     ledger,
     bus,
     auth,
@@ -151,7 +160,10 @@ async function main(): Promise<void> {
     void chatHost.sync();
   }, 3_000);
   chatSync.unref();
-  void marketplace.ready();
+  void marketplace.ready().then(() =>
+    migratePaymentProviderCredentials({ secrets, providerStore, masterKey }).catch(() => undefined),
+  );
+  releaseCheck.start();
   const registryCheck = setInterval(() => {
     void marketplace.check();
   }, 6 * 60 * 60 * 1000);

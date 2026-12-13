@@ -144,9 +144,9 @@ export function DashboardPage() {
               <span className="ts-icon is-puzzle-piece-icon" aria-hidden="true" />
               外掛
             </div>
-            <p className="ts-text is-description">啟用、停用，以及密文。一般設定在側欄的外掛選單。</p>
+            <p className="ts-text is-description">啟用、停用與更新。各項設定在設定頁。</p>
             <p className="ts-text is-description">
-              密文只會顯示已設定或尚未設定。
+              加密欄位會加密儲存，畫面只顯示已設定或尚未設定。
               <Link to="/plugins" className="ts-text is-link">
                 打開外掛
               </Link>

@@ -20,6 +20,8 @@ export interface ApiEnv {
   eventCleanupIntervalMinutes: number;
   /** Matching events sent to one reconnecting client. */
   eventReplayLimit: number;
+  /** GitHub release check. Off only when S4N_UPDATE_CHECK=0. */
+  updateCheck: boolean;
 }
 
 const LOCAL_DATABASE_URL = "postgresql://s4n:s4n_dev_password@localhost:5432/s4n";
@@ -63,6 +65,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): ApiEnv {
     24 * 60,
   );
   const eventReplayLimit = parseBound(source.S4N_EVENT_REPLAY_LIMIT, 200, "S4N_EVENT_REPLAY_LIMIT", 2_000);
+  const updateCheck = source.S4N_UPDATE_CHECK !== "0";
 
   return {
     env,
@@ -79,6 +82,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): ApiEnv {
     eventChatRetentionHours,
     eventCleanupIntervalMinutes,
     eventReplayLimit,
+    updateCheck,
   };
 }
 
