@@ -77,7 +77,7 @@
         "category": "payment",
         "author": "S4N",
         "official": true,
-        "description": "官方綠界信用卡一次付清。商店代號與金鑰只以密文保存。",
+        "description": "官方綠界信用卡一次付清。商店代號與金鑰會加密儲存，畫面只顯示已設定或未設定。",
         "icon": "credit-card",
         "permissions": [
           "payments.provider",
@@ -92,7 +92,7 @@
           "core": "0.1",
           "pluginSpec": "0.1"
         },
-        "sha256": "9e600e5b72737e4f90761dc23dfdfb901848b52c24c81e8acfb3bb4e235b7b23",
+        "sha256": "e3550e5101170e977b159d6100481cfeda02ea63088f9ff833078fd7b93d6d04",
         "featured": true,
         "screenshots": [
           {
@@ -110,7 +110,7 @@
         "category": "payment",
         "author": "S4N",
         "official": true,
-        "description": "官方綠界 ATM 虛擬帳號。取號後待繳費，付款通知才入帳。商店代號與金鑰只以密文保存。",
+        "description": "官方綠界 ATM 虛擬帳號。取號後待繳費，付款通知才入帳。商店代號與金鑰會加密儲存，畫面只顯示已設定或未設定。",
         "icon": "credit-card",
         "permissions": [
           "payments.provider",
@@ -125,7 +125,7 @@
           "core": "0.1",
           "pluginSpec": "0.1"
         },
-        "sha256": "3483f0123c82c52c243064b84c0c15750b3c10bf44005e8b62b20b5aa49cf7f6",
+        "sha256": "f1768fe5fefd8913aace2e571fee05445a3b096234cfaf533b11e920bf818d81",
         "featured": true,
         "screenshots": [
           {
@@ -143,7 +143,7 @@
         "category": "payment",
         "author": "S4N",
         "official": true,
-        "description": "官方綠界超商代碼。取號後待繳費，付款通知才入帳。商店代號與金鑰只以密文保存。",
+        "description": "官方綠界超商代碼。取號後待繳費，付款通知才入帳。商店代號與金鑰會加密儲存，畫面只顯示已設定或未設定。",
         "icon": "credit-card",
         "permissions": [
           "payments.provider",
@@ -158,7 +158,7 @@
           "core": "0.1",
           "pluginSpec": "0.1"
         },
-        "sha256": "86b1ed96620732b823406f3a2e6b7ff5627478c7fea8d74b20807b0eb003db0d",
+        "sha256": "e6e807b250dcdeadd303d6e35ae19b85255d8374419a2a9c73c249e8d39b804b",
         "featured": true,
         "screenshots": [
           {
@@ -176,7 +176,7 @@
         "category": "payment",
         "author": "S4N",
         "official": true,
-        "description": "官方綠界超商條碼。取號後待繳費，付款通知才入帳。商店代號與金鑰只以密文保存。",
+        "description": "官方綠界超商條碼。取號後待繳費，付款通知才入帳。商店代號與金鑰會加密儲存，畫面只顯示已設定或未設定。",
         "icon": "credit-card",
         "permissions": [
           "payments.provider",
@@ -191,7 +191,7 @@
           "core": "0.1",
           "pluginSpec": "0.1"
         },
-        "sha256": "26719b69b59424f6c8ed4b9de881b7ca5e7ff1e49a57917fb10178b8747559e6",
+        "sha256": "26fd415ed0051c2014e847cae59c3471c3827ec970abbfab9f0fd6019d68dc0b",
         "featured": false,
         "screenshots": [
           {
@@ -243,7 +243,7 @@
         "category": "payment",
         "author": "S4N",
         "official": true,
-        "description": "官方歐付寶信用卡一次付清。商店代號與金鑰只以密文保存。",
+        "description": "官方歐付寶信用卡一次付清。商店代號與金鑰會加密儲存，畫面只顯示已設定或未設定。",
         "icon": "credit-card",
         "permissions": [
           "payments.provider",
@@ -258,7 +258,7 @@
           "core": "0.1",
           "pluginSpec": "0.1"
         },
-        "sha256": "fbec866a623e8a38a66358233868d0bb6d92c917ece406013cac5db20d076f25",
+        "sha256": "eff08581bdf14a3ed1caa1790a07a6193bd5451ce7540a2076501a40fe9dea78",
         "featured": false,
         "screenshots": [
           {
@@ -276,7 +276,7 @@
         "category": "payment",
         "author": "S4N",
         "official": true,
-        "description": "官方歐付寶 ATM 虛擬帳號。取號後待繳費，付款通知才入帳。商店代號與金鑰只以密文保存。",
+        "description": "官方歐付寶 ATM 虛擬帳號。取號後待繳費，付款通知才入帳。商店代號與金鑰會加密儲存，畫面只顯示已設定或未設定。",
         "icon": "credit-card",
         "permissions": [
           "payments.provider",
@@ -291,7 +291,7 @@
           "core": "0.1",
           "pluginSpec": "0.1"
         },
-        "sha256": "593a6fd88eb03250367d1b132fb464cae473d159e98d7b9501123a97b2784f09",
+        "sha256": "ff79f08c8315f995e2ba76962797a796cac28f9793690bd4845824c298af98dd",
         "featured": false,
         "screenshots": [
           {
@@ -309,7 +309,7 @@
         "category": "payment",
         "author": "S4N",
         "official": true,
-        "description": "官方歐付寶超商代碼。取號後待繳費，付款通知才入帳。商店代號與金鑰只以密文保存。",
+        "description": "官方歐付寶超商代碼。取號後待繳費，付款通知才入帳。商店代號與金鑰會加密儲存，畫面只顯示已設定或未設定。",
         "icon": "credit-card",
         "permissions": [
           "payments.provider",
@@ -324,7 +324,40 @@
           "core": "0.1",
           "pluginSpec": "0.1"
         },
-        "sha256": "1d111865e2e422ec91666d28e4cc897fb86de1ebed61594dd0b671ac80b4a271",
+        "sha256": "b289fa38d0f00d0d2d0ac855cb2eae871ad218e3e656e78231051df348358795",
+        "featured": false,
+        "screenshots": [
+          {
+            "alt": "繳費資訊",
+            "caption": "待繳費",
+            "frame": "checkout"
+          }
+        ]
+      },
+      {
+        "id": "official.opay-barcode",
+        "name": "歐付寶超商條碼",
+        "version": "0.1.0",
+        "api": "0.1",
+        "category": "payment",
+        "author": "S4N",
+        "official": true,
+        "description": "官方歐付寶超商條碼。取號後待繳費，付款通知才入帳。商店代號與金鑰會加密儲存，畫面只顯示已設定或未設定。",
+        "icon": "credit-card",
+        "permissions": [
+          "payments.provider",
+          "secrets",
+          "network"
+        ],
+        "kind": [
+          "payment"
+        ],
+        "changelog": "0.1.0 歐付寶超商條碼。取號後待繳費，付款通知才入帳。",
+        "compatibility": {
+          "core": "0.1",
+          "pluginSpec": "0.1"
+        },
+        "sha256": "27f2b09052ea79866da5cc6976bdea505d4183487c9ed418a0dd282c702d0797",
         "featured": false,
         "screenshots": [
           {
@@ -374,7 +407,7 @@
         "category": "chat-source",
         "author": "S4N",
         "official": true,
-        "description": "以匿名 justinfan 讀取 Twitch 聊天室，轉成與平台無關的聊天事件。選填的 Client ID 與 Client Secret 只以密文保存，用來快取表情與徽章，不會放進 OBS 網址。",
+        "description": "以匿名 justinfan 讀取 Twitch 聊天室，轉成與平台無關的聊天事件。選填的 Client ID 與 Client Secret 會加密儲存，畫面只顯示已設定或未設定，用來快取表情與徽章，不會放進 OBS 網址。",
         "icon": "comments",
         "permissions": [
           "events.emit",
@@ -385,12 +418,12 @@
         "kind": [
           "connector"
         ],
-        "changelog": "0.1.0 以匿名 justinfan 讀取 Twitch 聊天室。選填的 Client ID 與 Client Secret 只以密文保存。",
+        "changelog": "0.1.0 以匿名 justinfan 讀取 Twitch 聊天室。選填的 Client ID 與 Client Secret 會加密儲存，畫面只顯示已設定或未設定。",
         "compatibility": {
           "core": "0.1",
           "pluginSpec": "0.1"
         },
-        "sha256": "ea40b90f4f8fbc4d3749a9e2a0917da9674fe3cfae8451accc74fc5867fda31e",
+        "sha256": "86a35b8f54fe2f5a4558e0b46b634abf435ba1141e5858fa14e5587d2deefe1a",
         "featured": true,
         "screenshots": [
           {
@@ -402,5 +435,5 @@
       }
     ]
   },
-  "signature": "SvymtPpRgJPqssKNtozeAWe2J3m1NGV5Pq1nTacwJyuvl0qm/sr19+JddWFqFdTgla/vXOxr45frOSRxhr1qBw=="
+  "signature": "YjGWA7BMcP3fPrNtJwoF6qK2o28HLjoDhPNItu/DX62sA/6QW4WycN07066gi3cJBzMk2nFxkeUe/z7e9OjuCA=="
 }
