@@ -155,7 +155,7 @@ export interface ChatSource {
 
 `ChatSourceHost` 只有三個方法：`emitMessage`、`emitDelete`、`emitClear`。它們送出 `s4n-donate-system-2.0-events` 的正規化事件。顯示外掛訂閱那些事件，不匯入來源。
 
-`applySettings` 收到一般設定，以及只活在這個程序裡的解密後的金鑰。Twitch 的頻道名稱是一般設定。Client ID 與 Client Secret 會加密儲存，畫面只顯示已設定或未設定，選填。沒有填時用匿名 `justinfan`。加密欄位與換到的應用程式權杖不得進 OBS 網址或事件。徽章圖的快取留在程序記憶體，重啟後先顯示文字。
+`applySettings` 收到一般設定，以及只活在這個程序裡的解密後的金鑰。Twitch 的頻道名稱是一般設定。Client ID 與 Client Secret 是選填，會加密儲存，畫面只顯示已設定或未設定。沒有填時用匿名 `justinfan`。加密欄位與換到的應用程式權杖不得進 OBS 網址或事件。徽章圖的快取留在程序記憶體，重啟後先顯示文字。
 
 YouTube 若要加進來，實作同一個 `ChatSource`、送同一份事件，並註冊進官方目錄。聊天疊層不用改。
 
