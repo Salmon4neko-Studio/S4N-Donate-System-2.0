@@ -63,7 +63,7 @@ import { acceptEventId, nextCursor, type S4nEvent } from "s4n-donate-system-2.0-
 
 加密欄位加 `x-s4n-secret: true`。沒有這個旗標的欄位就是一般設定。不需要另一個旗標。`secretFieldKeys` 列出加密欄位，`publicFieldKeys` 列出一般設定，`isSecretField` 判斷單一欄位。`hasPluginSettingsNav` 在外掛有一般設定，或 `kind` 含 `overlay` 時為真；儀表板用它決定啟用後要不要出現在側欄「外掛」。
 
-核心用 `S4N_MASTER_KEY`（32 位元組）做 AES-256-GCM，附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。金流廠商欄位用 `s4n.provider-setting:<providerId>:<fieldKey>`。同一段密封內容不能挪到別的欄位。
+核心用 `S4N_MASTER_KEY`（32 位元組）做 AES-256-GCM，附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。廠商欄位用 `s4n.provider-setting:<providerId>:<fieldKey>`，目前是 `ecpay`、`opay`、`twitch`，以及 OAuth 的 `oauth.youtube`、`oauth.twitch`（欄位 `bundle`）。同一段密封內容不能挪到別的欄位。
 
 每個外掛的設定頁是 `/plugins/:id/settings`。公開欄位在上，加密欄位在「進階設定」。徽章只有兩種字：**已設定**、**未設定**。儲存之後的回應沒有明文。輸入框留空表示保留已經存好的值。外掛停用時仍可打開這頁。金流的商店代號與金鑰不在各付款外掛上，改在 `/plugins/payments`，一家廠商一份。聊天來源的欄位在聊天疊層那一頁。`GET` 與 `PUT /api/plugins/:id/settings` 同時回 `fields`、`secretFields` 與 `publicFields`。只送其中一邊時，必填檢查也只看那一邊。
 
@@ -82,12 +82,13 @@ export function watchDonations(bus: PluginBus, onAlert: (event: ThanksEvent) => 
 }
 ```
 
-`emit` 可以發 `s4n.chat.message`、`s4n.chat.delete`、`s4n.chat.clear`、`s4n.goal.updated`、`s4n.tts.request`、`s4n.media.now_playing`。下面四個會丟錯：
+`emit` 可以發 `s4n.chat.message`、`s4n.chat.delete`、`s4n.chat.clear`、`s4n.goal.updated`、`s4n.twitch.alert`、`s4n.tts.request`、`s4n.media.now_playing`。下面這些會丟錯：
 
 - `s4n.donation.created`
 - `s4n.donation.succeeded`
 - `s4n.donation.failed`
 - `s4n.donation.test`
+- `s4n.plugin.changed`
 
 金額是整數。TWD 的 1 單位是新台幣 1 元，因為綠界與歐付寶收整數元。
 
@@ -135,9 +136,10 @@ OBS 只有一條網址。權杖仍是核心核發的疊層權杖，網址上沒�
 | `s4n.donation.*` | `official.alerts` |
 | `s4n.chat.message` / `delete` / `clear` | `official.chat-overlay` |
 | `s4n.goal.updated` | `official.goals` |
+| `s4n.twitch.alert` | `official.twitch-alerts` |
 | `s4n.tts.request` | 不轉送。語音外掛已移除 |
 
-`s4n.media.now_playing` 還沒有疊層。社群清單可以宣告 `overlay.slot`，但不會因此得到一條 `/ws/overlay`。`plugins/example-thanks` 示範訂閱與去重，沒有註冊進目錄。
+`s4n.media.now_playing` 還沒有疊層。`s4n.plugin.changed` 也不轉送。社群清單可以宣告 `overlay.slot`，但不會因此得到一條 `/ws/overlay`。`plugins/example-thanks` 示範訂閱與去重，沒有註冊進目錄。
 
 ## 聊天來源
 
@@ -155,9 +157,9 @@ export interface ChatSource {
 
 `ChatSourceHost` 只有三個方法：`emitMessage`、`emitDelete`、`emitClear`。它們送出 `s4n-donate-system-2.0-events` 的正規化事件。顯示外掛訂閱那些事件，不匯入來源。
 
-`applySettings` 收到一般設定，以及只活在這個程序裡的解密後的金鑰。Twitch 的頻道名稱是一般設定。Client ID 與 Client Secret 是選填，會加密儲存，畫面只顯示已設定或未設定。沒有填時用匿名 `justinfan`。加密欄位與換到的應用程式權杖不得進 OBS 網址或事件。徽章圖的快取留在程序記憶體，重啟後先顯示文字。
+`applySettings` 收到一般設定，以及只活在這個程序裡的解密後的金鑰。Twitch 的頻道名稱是一般設定。Client ID 與 Client Secret 是選填，存在廠商層 `twitch`，核心解密後才放進 `secrets`。沒有填時用匿名 `justinfan`。YouTube 的用戶端 ID 與密鑰仍是 `official.youtube-chat` 的加密欄位。加密內容與換到的應用程式權杖不得進 OBS 網址或事件。徽章圖的快取留在程序記憶體，重啟後先顯示文字。
 
-YouTube 若要加進來，實作同一個 `ChatSource`、送同一份事件，並註冊進官方目錄。聊天疊層不用改。
+`official.youtube-chat` 已經實作同一個 `ChatSource`，送同一份事件，並註冊進官方目錄。聊天疊層不用改。
 
 ## 付款契約
 

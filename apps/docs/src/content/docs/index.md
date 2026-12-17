@@ -3,7 +3,7 @@ title: S4N DONATE SYSTEM 2.0
 description: 模組化贊助平台。綠界與歐付寶可以開單。
 ---
 
-這份文件描述 **S4N DONATE SYSTEM 2.0**：營運者登入、外掛管理、疊層事件，以及綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼。官方外掛一共 13 個。
+這份文件描述 **S4N DONATE SYSTEM 2.0**：營運者登入、外掛管理、疊層事件，以及綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼。官方外掛一共 15 個，含 YouTube 聊天與 Twitch 訂閱提醒。
 
 :::note
 English. These docs are written in Traditional Chinese. A short English summary is at the bottom of the repository README.
