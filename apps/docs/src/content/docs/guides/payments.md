@@ -3,7 +3,9 @@ title: 綠界與歐付寶
 description: 信用卡、ATM、超商代碼與超商條碼的設定、回呼網址，以及測試站和正式站的差別。
 ---
 
-每一種付款方式都是獨立的官方外掛。贊助頁只列出**已啟用**且**必填欄位都已設定**的那幾個。觀眾填顯示名稱、金額與留言之後，核心先建立訂單，瀏覽器再把表單送到廠商。HashKey 與 HashIV 不會進瀏覽器，也不會寫進紀錄。設定畫面只顯示「已設定」或「未設定」。
+每一種付款方式都是獨立的官方外掛。贊助頁只列出**已啟用**且**必填欄位都已設定**的那幾個，按鈕文字是自訂顯示名稱，沒有自訂時用預設名稱。觀眾填顯示名稱、金額與留言之後，核心先建立訂單。綠界與歐付寶由瀏覽器把表單送到廠商；Stripe 則把觀眾帶到 Stripe Checkout。HashKey、HashIV、Stripe Secret Key 與 Webhook Signing Secret 不會進瀏覽器，也不會寫進紀錄。設定畫面只顯示「已設定」或「未設定」。
+
+Stripe Checkout 的金鑰、Webhook 與新台幣換算見 [Stripe](/guides/stripe/)。
 
 金額是整數新台幣。預設下限 30、上限 20000：
 
@@ -16,9 +18,15 @@ S4N_DONATION_MAX_TWD=20000
 
 ## 要填的欄位
 
-商店代號、HashKey、HashIV 與環境改在側欄「外掛」裡的「金流設定」（`/plugins/payments`），一家廠商一份。綠界的信用卡、ATM、超商代碼、超商條碼共用綠界那一組；歐付寶四種方式共用歐付寶那一組。至少啟用一種方式，那一家的欄位才會出現。
+商店代號、HashKey、HashIV 與環境改在側欄「外掛」裡的「金流設定」（`/plugins/payments`），一家廠商一份。綠界的信用卡、ATM、超商代碼、超商條碼共用綠界那一組；歐付寶四種方式共用歐付寶那一組。Stripe 的 Secret Key 與 Webhook Signing Secret 存在 `stripe` 這一組，不跟綠界或歐付寶共用。至少啟用一種方式，那一家的金鑰欄位才會出現。
 
-三個金鑰用 `S4N_MASTER_KEY` 做 AES-256-GCM，附加驗證資料是 `s4n.provider-setting:<providerId>:<fieldKey>`（`ecpay` 或 `opay`）。會加密儲存，畫面只顯示「已設定」或「未設定」。`environment` 也是一家一份，`stage` 或 `production`。
+金鑰用 `S4N_MASTER_KEY` 做 AES-256-GCM，附加驗證資料是 `s4n.provider-setting:<providerId>:<fieldKey>`（`ecpay`、`opay` 或 `stripe`）。會加密儲存，畫面只顯示「已設定」或「未設定」。綠界與歐付寶的 `environment` 也是一家一份，`stage` 或 `production`。Stripe 沒有這欄：測試或正式看金鑰本身是測試模式還是正式模式。
+
+## 自訂顯示名稱
+
+每一種付款方式（綠界四種、歐付寶四種、Stripe）都可以填「自訂顯示名稱」。這是選填的純文字，前後空白會拿掉，最多 40 字，不能換行或含雙向控制字元。留空會清掉覆寫，贊助頁回到該方式的預設名稱，例如「綠界信用卡」或「Stripe 線上付款」。設定頁的輸入框會把預設名稱放在提示裡。
+
+名稱存在該付款外掛的公開設定，不是金鑰。贊助頁的 `GET /api/donate/options` 有自訂名稱就用它，沒有就用預設名稱。
 
 舊版若把金鑰存在各付款外掛上，API 啟動時會解密後抄到這一家。有填「綠界信用卡」或「歐付寶信用卡」就用那一組，否則用第一個欄位齊的方式。舊的各外掛資料這次先留著，讀者改讀這一家。
 
@@ -137,7 +145,9 @@ S4N_PUBLIC_BASE_URL=https://donate.example
 
 歐付寶超商代碼的 `StoreExpireDate` 在大於 100 時以分鐘計，所以同樣送 `10080`。ATM 的 `ExpireDate` 是天數 `3`。取號與付款的 `RtnCode` 規則與綠界相同。
 
-歐付寶超商條碼已註冊，也在簽過名的 `official.json` 裡，市集會列出它。程式在 `plugins/opay-barcode`，金流設定可以啟用。綠界超商條碼同樣可用。官方外掛一共 15 個，含 YouTube 聊天與 Twitch 訂閱提醒。
+歐付寶超商條碼已註冊，也在簽過名的 `official.json` 裡，市集會列出它。程式在 `plugins/opay-barcode`，金流設定可以啟用。綠界超商條碼同樣可用。簽過名的官方索引一共 15 個，含 YouTube 聊天與 Twitch 訂閱提醒。
+
+Stripe 線上付款的 id 是 `official.stripe-checkout`，設定與入帳方式跟上面的表單回呼不同，見 [Stripe](/guides/stripe/)。它已由核心載入，重新簽名後才會寫進 `official.json`。
 
 ## 檢查碼
 

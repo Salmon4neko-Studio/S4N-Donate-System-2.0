@@ -4,7 +4,7 @@ import { donateAssetPath, isDonateAssetName } from "./assets.js";
 
 export const DEFAULT_DONATE_TITLE = "送給這位創作者";
 export const DEFAULT_DONATE_BIO =
-  "選擇付款方式後，會先在伺服器建立訂單，再前往綠界或歐付寶。信用卡會立刻請款；ATM、超商代碼與超商條碼會先取得繳費資訊。顯示名稱和留言只當文字保存，不會送給金流。";
+  "選擇付款方式後，會先在伺服器建立訂單，再前往綠界、歐付寶或 Stripe。信用卡與 Stripe 會立刻請款；ATM、超商代碼與超商條碼會先取得繳費資訊。顯示名稱和留言只當文字保存，不會送給金流。";
 export const DEFAULT_ACCENT = "#f28500";
 export const DEFAULT_PRESETS = [50, 100, 300, 500, 1000] as const;
 

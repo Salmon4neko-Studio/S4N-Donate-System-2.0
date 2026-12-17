@@ -5,6 +5,7 @@ import {
   PAYMENT_PROVIDERS,
   isPaymentEnvironment,
   paymentProviderId,
+  paymentProviderRef,
   type PaymentCredentialField,
   type PaymentProviderId,
 } from "./provider-ids.js";
@@ -29,6 +30,7 @@ export async function migratePaymentProviderCredentials(options: {
   masterKey: Buffer;
 }): Promise<void> {
   for (const provider of PAYMENT_PROVIDERS) {
+    if (!provider.migrateFromPlugins) continue;
     const configured = new Set(await options.providerStore.readConfiguredKeys(provider.id));
     const missing = PAYMENT_CREDENTIAL_FIELDS.filter((field) => !configured.has(field));
     if (missing.length > 0) {
@@ -101,10 +103,11 @@ export async function providerCredentialsComplete(
     providerStore.readConfiguredKeys(providerId),
     providerStore.readEnvironment(providerId),
   ]);
+  const provider = paymentProviderRef(providerId);
+  const fields = provider?.credentialFields ?? PAYMENT_CREDENTIAL_FIELDS;
+  const needsEnvironment = provider?.requiresEnvironment !== false;
   const configured = new Set(keys);
-  return (
-    PAYMENT_CREDENTIAL_FIELDS.every((field) => configured.has(field)) && isPaymentEnvironment(environment)
-  );
+  return fields.every((field) => configured.has(field)) && (!needsEnvironment || isPaymentEnvironment(environment));
 }
 
 async function firstCompleteSource(

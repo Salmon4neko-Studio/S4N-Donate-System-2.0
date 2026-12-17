@@ -10,6 +10,15 @@ import { planDonation, validateDonationRequest, type DonationLimits } from "./pl
 import { paymentMethodReady } from "./readiness.js";
 import { createTradeNo } from "./trade-no.js";
 
+const LINE_CONTROL = /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/;
+
+/** Stripe line item. A site name is used when it is plain text; otherwise 「贊助」. */
+export function donationLineItemName(siteName: string | null | undefined): string {
+  const trimmed = siteName?.trim() ?? "";
+  if (trimmed === "" || trimmed.length > 120 || LINE_CONTROL.test(trimmed)) return "贊助";
+  return trimmed;
+}
+
 export interface CheckoutHttpResult {
   status: number;
   body: Record<string, unknown>;
@@ -28,6 +37,7 @@ export async function createDonationCheckout(options: {
   limits: DonationLimits;
   publicBaseUrl: string;
   dashboardOrigin: string;
+  itemName?: string;
 }): Promise<CheckoutHttpResult> {
   const parsed = validateDonationRequest(options.body, options.limits);
   if (!parsed.ok) return { status: 422, body: { error: "invalid_donation", issues: parsed.issues } };
@@ -76,6 +86,8 @@ export async function createDonationCheckout(options: {
   const callbackUrl = `${options.publicBaseUrl}/api/payments/${provider.pluginId}/callback`;
   const returnUrl = `${options.publicBaseUrl}/api/payments/${provider.pluginId}/return`;
   const clientBackUrl = `${options.dashboardOrigin}/donate/cancelled?order=${order.id}`;
+  const successUrl = `${options.dashboardOrigin}/donate/result?tradeNo=${order.id}`;
+  const cancelUrl = `${options.dashboardOrigin}/donate`;
   const paymentInfoUrl = `${options.publicBaseUrl}/api/payments/${provider.pluginId}/payment-info`;
   const clientRedirectUrl = `${options.publicBaseUrl}/api/payments/${provider.pluginId}/payment-redirect`;
 
@@ -90,6 +102,9 @@ export async function createDonationCheckout(options: {
         clientBackUrl,
         paymentInfoUrl,
         clientRedirectUrl,
+        successUrl,
+        cancelUrl,
+        itemName: options.itemName ?? "贊助",
       },
       { secrets, settings },
     );

@@ -14,7 +14,17 @@ export const providerLabel: Record<string, string> = {
   "official.opay-atm": "歐付寶 ATM",
   "official.opay-cvs": "歐付寶超商代碼",
   "official.opay-barcode": "歐付寶超商條碼",
+  "official.stripe-checkout": "Stripe 線上付款",
 };
+
+export function isStripeCheckout(action: string): boolean {
+  try {
+    const url = new URL(action);
+    return url.protocol === "https:" && url.hostname === "checkout.stripe.com";
+  } catch {
+    return false;
+  }
+}
 
 
 const CHECKOUT_KEY = "s4n.checkout";

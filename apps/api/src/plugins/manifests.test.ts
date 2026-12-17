@@ -14,6 +14,7 @@ import { manifest as opay } from "s4n-donate-system-2.0-plugin-opay";
 import { manifest as opayAtm } from "s4n-donate-system-2.0-plugin-opay-atm";
 import { manifest as opayCvs } from "s4n-donate-system-2.0-plugin-opay-cvs";
 import { manifest as opayBarcode } from "s4n-donate-system-2.0-plugin-opay-barcode";
+import { manifest as stripe } from "s4n-donate-system-2.0-plugin-stripe-checkout";
 import { manifest as ticker } from "s4n-donate-system-2.0-plugin-ticker";
 import { manifest as twitchAlerts } from "s4n-donate-system-2.0-plugin-twitch-alerts";
 import { manifest as twitchChat } from "s4n-donate-system-2.0-plugin-twitch-chat";
@@ -32,6 +33,7 @@ const manifests = [
   ["opay-atm", opayAtm],
   ["opay-cvs", opayCvs],
   ["opay-barcode", opayBarcode],
+  ["stripe-checkout", stripe],
   ["alerts", alerts],
   ["chat-overlay", chatOverlay],
   ["twitch-chat", twitchChat],
@@ -57,6 +59,8 @@ test("ECPay and O'Pay declare secret merchant fields and the other plugins do no
     assert.deepEqual(publicFieldKeys(manifest.settingsSchema), ["environment"]);
     assert.equal(hasPluginSettingsNav(manifest), true);
   }
+  assert.deepEqual(secretFieldKeys(stripe.settingsSchema).sort(), ["secretKey", "webhookSecret"]);
+  assert.deepEqual(publicFieldKeys(stripe.settingsSchema), []);
   for (const manifest of [alerts, goals, ticker, chatOverlay]) {
     assert.deepEqual(secretFieldKeys(manifest.settingsSchema), []);
     assert.equal(publicFieldKeys(manifest.settingsSchema).length > 0, true);
@@ -118,7 +122,7 @@ test("chat manifests keep display defaults and do not publish secret defaults", 
 
 test("the official catalog loads one provider per payment method and the twitch source", () => {
   const catalog = createOfficialCatalog();
-  assert.equal(catalog.length, 15);
+  assert.equal(catalog.length, 16);
   assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.tts"), false);
   assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.chat-overlay" && plugin.createChatSource === undefined), true);
   assert.equal(catalog.some((plugin) => plugin.manifest.id === "official.twitch-chat" && plugin.createChatSource !== undefined), true);
@@ -134,5 +138,6 @@ test("the official catalog loads one provider per payment method and the twitch 
     "official.opay-atm",
     "official.opay-barcode",
     "official.opay-cvs",
+    "official.stripe-checkout",
   ]);
 });

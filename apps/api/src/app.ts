@@ -10,13 +10,14 @@ import type { AuthService } from "./auth/service.js";
 import { requireSession, sessionCookieSecure, type SessionEnv } from "./auth/session.js";
 import { clientKey, isRecord, readJson } from "./http.js";
 import { handlePaymentCallback, settlePaymentNotification } from "./payments/callback.js";
-import { createDonationCheckout } from "./payments/checkout.js";
+import { createDonationCheckout, donationLineItemName } from "./payments/checkout.js";
 import type { DonationState, Ledger } from "./payments/ledger.js";
 import { settlePaymentInfo } from "./payments/payment-info.js";
 import { validateDonationRequest } from "./payments/plan.js";
+import { effectiveMethodName, readStoredDisplayName } from "./payments/display-name.js";
 import { paymentMethodReady } from "./payments/readiness.js";
 import { migratePaymentProviderCredentials } from "./payments/provider-credentials.js";
-import { paymentProviderId } from "./payments/provider-ids.js";
+import { STRIPE_PLUGIN_ID, paymentProviderId } from "./payments/provider-ids.js";
 import type { PaymentProviderStore } from "./payments/provider-store.js";
 import { registerPaymentProviderRoutes } from "./payments/provider-routes.js";
 import { reconcileDonation } from "./payments/reconcile.js";
@@ -274,6 +275,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
     secrets: deps.secrets,
     providerStore: deps.providerStore,
     masterKey: deps.masterKey,
+    publicBaseUrl: deps.publicBaseUrl,
   });
 
   app.get("/api/plugins/:id/settings", session, async (c) => {
@@ -465,7 +467,11 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
       for (const plugin of deps.catalog) {
         if (!plugin.manifest.kind.includes("payment")) continue;
         if (!(await paymentMethodReady(plugin, deps.installations, deps.secrets, deps.providerStore, deps.masterKey))) continue;
-        methods.push({ id: plugin.manifest.id, name: plugin.manifest.name });
+        const displayName = await readStoredDisplayName(deps.secrets, plugin.manifest.id);
+        methods.push({
+          id: plugin.manifest.id,
+          name: effectiveMethodName(plugin.manifest.name, displayName),
+        });
       }
       return c.json({
         currency: "TWD",
@@ -536,6 +542,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
         limits: page.limits,
         publicBaseUrl: deps.publicBaseUrl,
         dashboardOrigin: deps.dashboardOrigin,
+        itemName: donationLineItemName(page.page.siteName),
       });
       return c.json(result.body, result.status as 201);
     },
@@ -717,6 +724,39 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
       const target = new URL("/donate/pay", deps.dashboardOrigin);
       target.searchParams.set("order", settled.orderId);
       return c.redirect(target.toString(), 303);
+    },
+  );
+
+  app.post(
+    "/api/payments/stripe/webhook",
+    rateLimit({
+      windowMs: callbackLimit.windowMs,
+      max: callbackLimit.max,
+      key: (c) => `stripe-webhook:${caller(c.req.header("x-forwarded-for"))}`,
+    }),
+    async (c) => {
+      // Stripe signs the exact bytes. Read the raw body before any JSON parse.
+      const rawBody = await c.req.text();
+      const headers: Record<string, string> = {};
+      c.req.raw.headers.forEach((value, key) => {
+        headers[key] = value;
+      });
+      const result = await handlePaymentCallback({
+        pluginId: STRIPE_PLUGIN_ID,
+        rawBody,
+        headers,
+        catalog: deps.catalog,
+        providers: deps.providers,
+        secrets: deps.secrets,
+        providerStore: deps.providerStore,
+        ledger: deps.ledger,
+        bus: deps.bus,
+        masterKey: deps.masterKey,
+      });
+      return new Response(result.body, {
+        status: result.status,
+        headers: { "content-type": result.contentType },
+      });
     },
   );
 

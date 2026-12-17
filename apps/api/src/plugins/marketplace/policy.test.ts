@@ -61,6 +61,10 @@ test("payment plugins are official-only, including a signed community copy", () 
     allow: true,
     runtime: "bundled",
   });
+  assert.deepEqual(installDecision({ ...payment, official: true, id: "official.stripe-checkout" }, "official"), {
+    allow: true,
+    runtime: "bundled",
+  });
   assert.deepEqual(installDecision({ ...payment, official: true, id: "official.opay-webatm" }, "official"), {
     allow: false,
     reason: "payment_official_only",
