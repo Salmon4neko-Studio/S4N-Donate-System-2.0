@@ -63,7 +63,7 @@ import { acceptEventId, nextCursor, type S4nEvent } from "s4n-donate-system-2.0-
 
 加密欄位加 `x-s4n-secret: true`。沒有這個旗標的欄位就是一般設定。不需要另一個旗標。`secretFieldKeys` 列出加密欄位，`publicFieldKeys` 列出一般設定，`isSecretField` 判斷單一欄位。`hasPluginSettingsNav` 在外掛有一般設定，或 `kind` 含 `overlay` 時為真；儀表板用它決定啟用後要不要出現在側欄「外掛」。
 
-核心用 `S4N_MASTER_KEY`（32 位元組）做 AES-256-GCM，附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。廠商欄位用 `s4n.provider-setting:<providerId>:<fieldKey>`，目前是 `ecpay`、`opay`、`twitch`，以及 OAuth 的 `oauth.youtube`、`oauth.twitch`（欄位 `bundle`）。同一段密封內容不能挪到別的欄位。
+核心用 `S4N_MASTER_KEY`（32 位元組）做 AES-256-GCM，附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。廠商欄位用 `s4n.provider-setting:<providerId>:<fieldKey>`，目前是 `ecpay`、`opay`、`stripe`、`twitch`，以及 OAuth 的 `oauth.youtube`、`oauth.twitch`（欄位 `bundle`）。同一段密封內容不能挪到別的欄位。金流設定裡每種付款方式的自訂顯示名稱最多 40 字，存在該外掛的公開設定，不是金鑰。
 
 每個外掛的設定頁是 `/plugins/:id/settings`。公開欄位在上，加密欄位在「進階設定」。徽章只有兩種字：**已設定**、**未設定**。儲存之後的回應沒有明文。輸入框留空表示保留已經存好的值。外掛停用時仍可打開這頁。金流的商店代號與金鑰不在各付款外掛上，改在 `/plugins/payments`，一家廠商一份。聊天來源的欄位在聊天疊層那一頁。`GET` 與 `PUT /api/plugins/:id/settings` 同時回 `fields`、`secretFields` 與 `publicFields`。只送其中一邊時，必填檢查也只看那一邊。
 
@@ -172,5 +172,7 @@ export interface ChatSource {
 5. `provisionalExpiry` 告訴核心一筆還沒付款的訂單可以開多久。取號通知裡的期限會蓋過這個暫定值。
 
 綠界與歐付寶的 `notifyBody` 是 `1|OK` 與 `0|Error`。同一筆成功通知再來一次，核心回 `1|OK`，而且不會再插一列入帳事件。簽章通過但交易失敗，訂單改成失敗，只發一次 `s4n.donation.failed`。取號成功不發 `s4n.donation.succeeded`。
+
+`official.stripe-checkout` 的 `createPayment` 由伺服器呼叫 Checkout Sessions。回傳表單的 `action` 是 Stripe 給的 HTTPS 結帳網址，`fields` 是空的。不需要 Publishable Key。預設主機是 `checkout.stripe.com`；Custom Domains 的網址是 `https://<自訂網域>/c/pay/cs_...`。`verifyCallback` 驗證 `POST /api/payments/stripe/webhook` 的 `Stripe-Signature`。帳本的 `amountMinor` 是整數新台幣，Stripe 的 `unit_amount` 與 `amount_total` 是該金額乘以 100。
 
 外掛拿不到帳本，也看不到別的外掛的加密欄位。正式站不會把模擬付款入帳。回呼網址來自 `S4N_PUBLIC_BASE_URL`，不用這次請求的 Host。`s4n.donation.test` 不建立訂單。

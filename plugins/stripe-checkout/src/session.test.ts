@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildCheckoutSessionBody, createIntegrationIdentifier, twdUnitAmount } from "./session.js";
+import { buildCheckoutSessionBody, createIntegrationIdentifier, isStripeCheckoutUrl, twdUnitAmount } from "./session.js";
 
 test("twd unit_amount is the dollar amount times 100", () => {
   assert.equal(twdUnitAmount(1), 100);
@@ -37,4 +37,20 @@ test("checkout session body uses twd cents, trade metadata, and no payment_metho
   assert.equal(body.has("payment_method_types"), false);
   assert.equal(body.toString().includes("payment_method_types"), false);
   assert.match(createIntegrationIdentifier(), /^s4n-donate-[a-z]{8}$/);
+});
+
+test("checkout urls accept stripe and custom domains, and reject unsafe hosts", () => {
+  assert.equal(isStripeCheckoutUrl("https://checkout.stripe.com/c/pay/cs_test_123"), true);
+  assert.equal(isStripeCheckoutUrl("https://checkout.stripe.com/pay/cs_test_123"), true);
+  assert.equal(isStripeCheckoutUrl("https://pay.example.com/c/pay/cs_live_123#session"), true);
+  assert.equal(isStripeCheckoutUrl("http://checkout.stripe.com/c/pay/cs_1"), false);
+  assert.equal(isStripeCheckoutUrl("http://pay.example.com/c/pay/cs_1"), false);
+  assert.equal(isStripeCheckoutUrl("https://user:pass@pay.example.com/c/pay/cs_1"), false);
+  assert.equal(isStripeCheckoutUrl("https://user:pass@checkout.stripe.com/c/pay/cs_1"), false);
+  assert.equal(isStripeCheckoutUrl("https://localhost/c/pay/cs_1"), false);
+  assert.equal(isStripeCheckoutUrl("https://127.0.0.1/c/pay/cs_1"), false);
+  assert.equal(isStripeCheckoutUrl("https://[::1]/c/pay/cs_1"), false);
+  assert.equal(isStripeCheckoutUrl("https://stripe/c/pay/cs_1"), false);
+  assert.equal(isStripeCheckoutUrl("https://pay.example.com/other"), false);
+  assert.equal(isStripeCheckoutUrl("not a url"), false);
 });

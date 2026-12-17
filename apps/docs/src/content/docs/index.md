@@ -3,7 +3,7 @@ title: S4N DONATE SYSTEM 2.0
 description: 模組化贊助平台。綠界、歐付寶與 Stripe 可以開單。
 ---
 
-這份文件描述 **S4N DONATE SYSTEM 2.0**：營運者登入、外掛管理、疊層事件，以及綠界、歐付寶與 Stripe。簽過名的官方索引一共 15 個，含 YouTube 聊天與 Twitch 訂閱提醒。Stripe 已由核心載入，重新簽名後才寫進索引。
+這份文件描述 **S4N DONATE SYSTEM 2.0**：營運者登入、外掛管理、疊層事件，以及綠界、歐付寶與 Stripe。簽過名的官方索引一共 16 個，含 YouTube 聊天、Twitch 訂閱提醒與 `official.stripe-checkout`。
 
 :::note
 English. These docs are written in Traditional Chinese. A short English summary is at the bottom of the repository README.
@@ -18,7 +18,7 @@ English. These docs are written in Traditional Chinese. A short English summary 
 - 外掛頁負責啟用、更新與移除。各項設定在自己的頁面，金流金鑰在「金流設定」，見 [登入、外掛與疊層](/guides/operator/)
 - 測試贊助：送到疊層，不寫入帳本
 - 帳本：待付款、待繳費、已付款、已過期、待人工處理、失敗，可依狀態篩選
-- 贊助頁：綠界與歐付寶的信用卡、ATM 虛擬帳號、超商代碼、超商條碼，以及 [Stripe Checkout](/guides/stripe/)。每種方式可以自訂顯示名稱。橫幅、主題色、介紹、最低金額與選填的網站名稱見 [贊助頁客製化](/guides/donate-page/)
+- 贊助頁：綠界與歐付寶的信用卡、ATM 虛擬帳號、超商代碼、超商條碼，以及 [Stripe Checkout](/guides/stripe/)。金流設定裡每種方式可以自訂顯示名稱，最多 40 字。橫幅、主題色、介紹、最低金額與選填的網站名稱見 [贊助頁客製化](/guides/donate-page/)
 - 贊助提醒：一條 OBS 網址上的共用畫布。範本、顏色、動畫與提示音在外掛設定。畫布上可以暫時在 OBS 顯示每個區塊的位置，見 [登入、外掛與疊層](/guides/operator/)
 - 目標進度：依帳本已付款計算，經 WebSocket 推到同一張畫布
 - 跑馬燈：純文字，可接最近的贊助，跟其他疊層共用畫布

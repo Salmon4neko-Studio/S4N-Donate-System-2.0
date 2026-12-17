@@ -11,6 +11,18 @@ import { createMemoryLedger } from "./memory-ledger.js";
 const SECRET_KEY = "sk_test_example";
 const WEBHOOK_SECRET = "whsec_example";
 
+let stripeFetchChain: Promise<void> = Promise.resolve();
+
+/** Checkout tests replace global fetch. Keep those replacements from overlapping. */
+function withStripeFetch(run: () => Promise<void>): Promise<void> {
+  const job = stripeFetchChain.then(run, run);
+  stripeFetchChain = job.then(
+    () => undefined,
+    () => undefined,
+  );
+  return job;
+}
+
 function order(id: string, amount = 100): LedgerOrder {
   return {
     id,
@@ -75,6 +87,7 @@ async function armStripe(app: Hono<SessionEnv>): Promise<string> {
 }
 
 test("stripe checkout charges twd cents and the webhook settles once", async () => {
+  await withStripeFetch(async () => {
   const { app, ledger, bus } = createTestApp();
   const events: AnyS4nEvent[] = [];
   bus.subscribe((event) => events.push(event));
@@ -161,6 +174,7 @@ test("stripe checkout charges twd cents and the webhook settles once", async () 
   } finally {
     globalThis.fetch = original;
   }
+  });
 });
 
 test("stripe webhooks reject bad signatures and amount mismatches, and ignore other events", async () => {
@@ -235,4 +249,133 @@ test("stripe webhooks reject bad signatures and amount mismatches, and ignore ot
   assert.equal(waiting.status, 200);
   assert.deepEqual(await waiting.json(), { received: true });
   assert.equal((await ledger.getById(trade))?.status, "created");
+});
+
+test("stripe checkout accepts a custom domain session url", async () => {
+  await withStripeFetch(async () => {
+    const { app, ledger } = createTestApp();
+    await armStripe(app);
+    const sessionUrl = "https://pay.example.com/c/pay/cs_live_123#session";
+    const original = globalThis.fetch;
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ id: "cs_live_123", url: sessionUrl }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    try {
+      const response = await app.request("/api/donations", {
+        method: "POST",
+        headers: { origin: TEST_ORIGIN, "content-type": "application/json" },
+        body: JSON.stringify({
+          pluginId: "official.stripe-checkout",
+          amountMinor: 100,
+          currency: "TWD",
+          donorName: "小光",
+          message: "謝謝",
+        }),
+      });
+      const body = (await response.json()) as { donationId: string; checkout: { action: string; fields: Record<string, string> } };
+      assert.equal(response.status, 201);
+      assert.equal(body.checkout.action, sessionUrl);
+      assert.deepEqual(body.checkout.fields, {});
+      assert.equal((await ledger.getById(body.donationId))?.status, "created");
+      assert.equal(JSON.stringify(body).includes(SECRET_KEY), false);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});
+
+test("stripe checkout logs a rejected session url without the secret and fails the order", async () => {
+  await withStripeFetch(async () => {
+    const { app, ledger } = createTestApp();
+    await armStripe(app);
+    const logged: unknown[][] = [];
+    const originalFetch = globalThis.fetch;
+    const originalError = console.error;
+    console.error = (...args: unknown[]) => {
+      logged.push(args);
+    };
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          error: {
+            type: "invalid_request_error",
+            code: "parameter_missing",
+            param: "line_items",
+            message: `Missing line items ${SECRET_KEY}`,
+          },
+        }),
+        { status: 400, headers: { "content-type": "application/json" } },
+      );
+    try {
+      const response = await app.request("/api/donations", {
+        method: "POST",
+        headers: { origin: TEST_ORIGIN, "content-type": "application/json" },
+        body: JSON.stringify({
+          pluginId: "official.stripe-checkout",
+          amountMinor: 100,
+          currency: "TWD",
+          donorName: "小光",
+          message: "謝謝",
+        }),
+      });
+      const body = (await response.json()) as { error?: string };
+      assert.equal(response.status, 500);
+      assert.equal(body.error, "donation_failed");
+      assert.equal((await ledger.listRecent(5, "failed")).length, 1);
+      const text = JSON.stringify(logged);
+      assert.equal(text.includes(SECRET_KEY), false);
+      assert.match(text, /parameter_missing/);
+      assert.match(text, /"status":400/);
+      assert.match(text, /Missing line items/);
+    } finally {
+      globalThis.fetch = originalFetch;
+      console.error = originalError;
+    }
+  });
+});
+
+test("stripe checkout rejects an unsafe session url and logs only the host and path", async () => {
+  await withStripeFetch(async () => {
+    const { app, ledger } = createTestApp();
+    await armStripe(app);
+    const logged: unknown[][] = [];
+    const originalFetch = globalThis.fetch;
+    const originalError = console.error;
+    console.error = (...args: unknown[]) => {
+      logged.push(args);
+    };
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({ url: `https://127.0.0.1/c/pay/cs_1?key=${SECRET_KEY}#frag` }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    try {
+      const response = await app.request("/api/donations", {
+        method: "POST",
+        headers: { origin: TEST_ORIGIN, "content-type": "application/json" },
+        body: JSON.stringify({
+          pluginId: "official.stripe-checkout",
+          amountMinor: 100,
+          currency: "TWD",
+          donorName: "小光",
+          message: "謝謝",
+        }),
+      });
+      const body = (await response.json()) as { error?: string };
+      assert.equal(response.status, 500);
+      assert.equal(body.error, "donation_failed");
+      assert.equal((await ledger.listRecent(5, "failed")).length, 1);
+      const text = JSON.stringify(logged);
+      assert.equal(text.includes(SECRET_KEY), false);
+      assert.equal(text.includes("key="), false);
+      assert.equal(text.includes("#frag"), false);
+      assert.match(text, /127\.0\.0\.1/);
+      assert.match(text, /\/c\/pay\/cs_1/);
+    } finally {
+      globalThis.fetch = originalFetch;
+      console.error = originalError;
+    }
+  });
 });

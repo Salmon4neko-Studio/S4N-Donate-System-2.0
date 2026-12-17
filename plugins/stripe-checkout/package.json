@@ -8,7 +8,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/session.test.ts src/webhook.test.ts"
+    "test": "tsx --test src/session.test.ts src/index.test.ts src/webhook.test.ts"
   },
   "dependencies": {
     "s4n-donate-system-2.0-plugin-sdk": "workspace:*"

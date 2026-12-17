@@ -156,7 +156,7 @@ Git 上的 Docker Compose 應用程式使用 Compose 裡的 healthcheck，不是
 | ClientRedirectURL | `https://donate.example/api/payments/{id}/payment-redirect` |
 | ClientBackURL | `https://donate.example/donate/cancelled` |
 
-必須是 443 上的公開 https。其餘規則與 [正式環境](/guides/production/) 的「金流通知網址」相同。
+必須是 443 上的公開 https。其餘規則與 [正式環境](/guides/production/) 的「金流通知網址」相同。Stripe 的 Webhook 是 `https://donate.example/api/payments/stripe/webhook`，不走上面的表單回呼。見 [Stripe](/guides/stripe/)。
 
 ## 備份與提示音
 

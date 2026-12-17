@@ -44,7 +44,7 @@ flowchart TB
   end
 
   subgraph plugins["外掛"]
-    pay["金流：綠界、歐付寶<br/>（僅官方、一種方式一個外掛）"]
+    pay["金流：綠界、歐付寶、Stripe<br/>（僅官方、一種方式一個外掛）"]
     ov["疊層：提醒、目標、跑馬燈、聊天顯示、Twitch 訂閱提醒"]
     chat["連接器：Twitch 與 YouTube 聊天"]
   end
@@ -126,9 +126,9 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 | `official.opay-barcode` | 歐付寶超商條碼 |
 | `official.stripe-checkout` | Stripe Checkout（線上付款） |
 
-歐付寶超商條碼已由核心載入，也在簽過名的 `official.json` 裡。商店代號、HashKey、HashIV 與環境在儀表板「金流設定」，綠界一份、歐付寶一份。Stripe 的 Secret Key 與 Webhook Signing Secret 也在同一頁。每種付款方式可以自訂贊助頁上的顯示名稱。上面的金流 8 個，加上贊助提醒、目標、跑馬燈、聊天疊層、Twitch 聊天、YouTube 聊天與 Twitch 訂閱提醒，簽過名的官方索引一共 15 個。`official.stripe-checkout` 已由核心載入並列在 `listings.json`；`official.json` 要在本機執行 `sign-registry.ts` 後才會包含這份清單。
+歐付寶超商條碼與 Stripe Checkout 都已由核心載入，也在簽過名的 `official.json` 裡。商店代號、HashKey、HashIV 與環境在儀表板「金流設定」，綠界一份、歐付寶一份。Stripe 只要 Secret Key 與 Webhook Signing Secret，不需要 Publishable Key，也在同一頁。每種付款方式可以自訂贊助頁上的顯示名稱，前後空白會拿掉，最多 40 字。上面 9 個金流，加上贊助提醒、目標、跑馬燈、聊天疊層、Twitch 聊天、YouTube 聊天與 Twitch 訂閱提醒，簽過名的官方索引一共 16 個，含 `official.stripe-checkout`。
 
-綠界與歐付寶的付款通知與瀏覽器導回走 `/api/payments/:pluginId/callback` 與 `/return`。外掛以常數時間比對檢查碼並核對商店代號與付款方式；核心只在金額等於伺服器訂單、且廠商交易編號一致時入帳。取號（ATM／超商）只把訂單改為待繳費，不入帳、不送提醒。Stripe 由 `POST /api/payments/stripe/webhook` 驗過 `checkout.session.completed` 後，同樣寫入帳本並送出 `s4n.donation.succeeded`。
+綠界與歐付寶的付款通知與瀏覽器導回走 `/api/payments/:pluginId/callback` 與 `/return`。外掛以常數時間比對檢查碼並核對商店代號與付款方式；核心只在金額等於伺服器訂單、且廠商交易編號一致時入帳。取號（ATM／超商）只把訂單改為待繳費，不入帳、不送提醒。Stripe 由伺服器建立 Checkout Session，瀏覽器再前往 Stripe 回傳的結帳網址。預設主機是 `checkout.stripe.com`；在 Stripe 後台啟用 Custom Domains 時，網址是 `https://<自訂網域>/c/pay/cs_...`，核心與贊助頁都會接受。入帳走 `POST /api/payments/stripe/webhook`。帳本金額是整數新台幣，送到 Stripe 的 `unit_amount` 是該金額乘以 100。
 
 ### 疊層與連接器
 
@@ -152,7 +152,7 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 
 主要設計如下。完整說明見文件站的〈安全性〉。
 
-- **主金鑰與加密儲存：** 伺服器只放一把 `S4N_MASTER_KEY`（標準 Base64，解碼後為 32 位元組）。外掛欄位以 AES-256-GCM 密封，附加驗證資料綁定外掛 id 與欄位名。金流金鑰改綁廠商 id（`ecpay`、`opay`）與欄位名。Twitch 應用程式金鑰綁 `twitch`。YouTube 與 Twitch 的 OAuth 權杖綁 `oauth.youtube` 與 `oauth.twitch`。儀表板只顯示「已設定」或「未設定」，不回傳明文。全零的開發用金鑰在正式環境會拒絕啟動。設 `S4N_UPDATE_CHECK=0` 可關掉 GitHub 發行版檢查。
+- **主金鑰與加密儲存：** 伺服器只放一把 `S4N_MASTER_KEY`（標準 Base64，解碼後為 32 位元組）。外掛欄位以 AES-256-GCM 密封，附加驗證資料綁定外掛 id 與欄位名。金流金鑰改綁廠商 id（`ecpay`、`opay`、`stripe`）與欄位名。Twitch 應用程式金鑰綁 `twitch`。YouTube 與 Twitch 的 OAuth 權杖綁 `oauth.youtube` 與 `oauth.twitch`。儀表板只顯示「已設定」或「未設定」，不回傳明文。全零的開發用金鑰在正式環境會拒絕啟動。設 `S4N_UPDATE_CHECK=0` 可關掉 GitHub 發行版檢查。
 - **官方索引簽章：** `official.json` 以 Ed25519 簽署，公鑰釘在 `apps/api/src/plugins/marketplace/pinned-key.ts`。私鑰不在版本庫。沒有簽章、內容被改、或鑰匙不對的索引都不會被採用。套件摘要是正規化 `s4n-plugin.json` 的 SHA-256。
 - **金流隔離：** 只有允許清單上的官方付款外掛能使用 `payments.provider`、`secrets`、`network`。社群外掛不能成為付款提供者。入帳金額以伺服器訂單為準，不以廠商通知裡的金額覆寫。
 - **認證與工作階段：** 密碼為 Argon2id。Cookie `s4n_session` 為 `httpOnly`、`SameSite=Lax`，正式環境加上 `Secure`。會改變狀態的儀表板請求須通過來源允許清單。付款回呼不看 Origin，改由外掛驗簽。
@@ -175,6 +175,8 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 - [x] 模組化單體與外掛市集（簽過名的官方索引、權限確認、安裝與更新）
 - [x] 營運者初次設定、登入，以及伺服器端工作階段
 - [x] 綠界與歐付寶：信用卡、ATM、超商代碼、超商條碼。金鑰一家一份，在金流設定
+- [x] Stripe Checkout：伺服器建立 Checkout Session，只需 Secret Key 與 Webhook Signing Secret，支援 Custom Domains。Webhook 為 `/api/payments/stripe/webhook`
+- [x] 金流設定的自訂顯示名稱，每種付款方式最多 40 字
 - [x] 贊助頁自訂：橫幅、頭像、背景、最低金額，以及選填的網站名稱（公開頁分頁標題）
 - [x] OBS 疊層位置：儀表板開關打開後，已連線的瀏覽器來源畫出各區塊外框，十分鐘後自動關閉
 - [x] 帳本狀態（待付款、待繳費、已付款、已過期、待人工處理、失敗）

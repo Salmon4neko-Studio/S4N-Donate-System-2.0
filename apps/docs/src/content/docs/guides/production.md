@@ -185,6 +185,8 @@ Caddy 憑證在 volume `s4n_prod_caddy_data`。不要把 `/data` 裡的帳號金
 
 必須是 443 上的公開 https。Caddy 把 `/api` 轉給 API，並覆寫 `X-Forwarded-Proto` 與 `X-Forwarded-Host`。API 在 `S4N_TRUST_PROXY=1` 時用最後一跳當作客戶端位址，也把要求的網址改成外面的 https。付款網址本身仍只從 `S4N_PUBLIC_BASE_URL` 組，不用這次請求的 Host。瀏覽器導回 `S4N_DASHBOARD_ORIGIN` 的 `/donate/result` 或 `/donate/pay`。
 
+Stripe 不走上面的表單回呼。到 Stripe 後台新增端點 `https://donate.example/api/payments/stripe/webhook`，事件勾選 `checkout.session.completed`。有延遲入帳的付款方式時，再加 `checkout.session.async_payment_succeeded`。只要 Secret Key 與 Webhook Signing Secret，不需要 Publishable Key。啟用 Custom Domains 後，結帳網址會落在自訂網域的 `/c/pay/`，不用在這裡另填。見 [Stripe](/guides/stripe/)。
+
 Cookie 是 `s4n_session`，`HttpOnly`、`SameSite=Lax`。`S4N_ENV=production` 會加 `Secure`。儀表板與 API 同一台主機，所以這顆 Cookie 是第一方。會改狀態的請求仍只接受 `S4N_DASHBOARD_ORIGIN`。疊層來源可以讀 CORS 預檢，不能拿來改帳。
 
 ## 文件

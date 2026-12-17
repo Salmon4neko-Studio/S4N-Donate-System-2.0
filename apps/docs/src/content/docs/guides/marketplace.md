@@ -38,7 +38,7 @@ description: 瀏覽官方索引、審查權限、安裝與更新，以及簽章�
 
 ## 哪些外掛可以裝
 
-金流只允許官方索引裡的綠界與歐付寶。社群來源的付款外掛，或官方索引裡其他 id 的付款外掛，都會被拒絕。名字以 `official.` 開頭不夠。
+金流只允許官方索引裡的綠界、歐付寶與 Stripe Checkout（`official.stripe-checkout`）。社群來源的付款外掛，或官方索引裡其他 id 的付款外掛，都會被拒絕。名字以 `official.` 開頭不夠。
 
 社群外掛這個版本預設不能安裝。例外只有權限全部落在 `events.subscribe`、`overlay.slot`、`dashboard.settings`，而且種類只是疊層或儀表板的外掛。那種安裝只記下狀態，不會執行它的程式，也不會出現在 OBS。
 
