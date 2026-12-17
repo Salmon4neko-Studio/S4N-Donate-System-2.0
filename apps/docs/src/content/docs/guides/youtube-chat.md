@@ -20,7 +20,7 @@ description: 用 YouTube Data API v3 把直播聊天送進聊天疊層。
 
 按「連結 YouTube 帳號」。瀏覽器會到 Google 同意畫面，再回到聊天設定。連上之後會顯示頻道名稱。「中斷連結」會撤銷權杖並刪掉伺服器上的複本。
 
-重新整理權杖與存取權杖都用 `S4N_MASTER_KEY` 做 AES-256-GCM，綁定在廠商欄位上。它們不會送到瀏覽器，也不會寫進 OBS 網址或事件紀錄。
+重新整理權杖與存取權杖都用 `S4N_MASTER_KEY` 做 AES-256-GCM，附加驗證資料是 `s4n.provider-setting:oauth.youtube:bundle`。用戶端 ID 與密鑰仍是這個外掛的加密欄位。它們不會送到瀏覽器，也不會寫進 OBS 網址或事件紀錄。
 
 狀態有五種：未連結、等待直播、讀取中、用量已達上限、錯誤。
 

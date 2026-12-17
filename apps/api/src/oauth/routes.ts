@@ -10,7 +10,7 @@ import type { InstallationStore } from "../plugins/installations.js";
 import type { MarketplaceService } from "../plugins/marketplace/service.js";
 import type { SecretStore } from "../plugins/settings.js";
 import type { PaymentProviderStore } from "../payments/provider-store.js";
-import { readTwitchAlertsPhase } from "../twitch/phase.js";
+import { presentTwitchLinkPhase, readTwitchAlertsPhase } from "../twitch/phase.js";
 import { deleteOAuthBundle, emptyOAuthBundle, readOAuthBundle, writeOAuthBundle } from "./accounts.js";
 import { exchangeGoogleCode, googleChannel, revokeGoogle } from "./google.js";
 import { createPkce } from "./pkce.js";
@@ -37,6 +37,8 @@ export function registerOAuthRoutes(
     states: OAuthStateStore;
     fetchImpl?: typeof fetch;
     caller: (header: string | undefined) => string;
+    /** Refresh overlay hosts right after a link or disconnect, without waiting for the next tick. */
+    onOAuthChanged?: (provider: "youtube" | "twitch") => void;
   },
 ): void {
   const fetchImpl = deps.fetchImpl ?? fetch;
@@ -124,6 +126,7 @@ export function registerOAuthRoutes(
     } catch {
       return c.redirect(back("error"), 303);
     }
+    notifyOAuth(deps, "youtube");
     return c.redirect(back("linked"), 303);
   });
 
@@ -158,6 +161,7 @@ export function registerOAuthRoutes(
     } catch {
       return c.redirect(back("error"), 303);
     }
+    notifyOAuth(deps, "twitch");
     return c.redirect(back("linked"), 303);
   });
 
@@ -165,6 +169,7 @@ export function registerOAuthRoutes(
     const bundle = await readOAuthBundle(deps.providerStore, deps.masterKey, "youtube");
     if (bundle !== null) await revokeGoogle(fetchImpl, bundle.refreshToken || bundle.accessToken);
     await deleteOAuthBundle(deps.providerStore, "youtube");
+    notifyOAuth(deps, "youtube");
     return c.json({ linked: false });
   });
 
@@ -173,8 +178,20 @@ export function registerOAuthRoutes(
     const creds = await readTwitchAppCredentials(deps.providerStore, deps.masterKey);
     if (bundle !== null) await revokeTwitch(fetchImpl, creds.clientId, bundle.refreshToken || bundle.accessToken);
     await deleteOAuthBundle(deps.providerStore, "twitch");
+    notifyOAuth(deps, "twitch");
     return c.json({ linked: false });
   });
+}
+
+function notifyOAuth(
+  deps: { onOAuthChanged?: (provider: "youtube" | "twitch") => void },
+  provider: "youtube" | "twitch",
+): void {
+  try {
+    deps.onOAuthChanged?.(provider);
+  } catch {
+    // The token is already stored. The next host tick can retry.
+  }
 }
 
 async function youtubeStatus(deps: {
@@ -198,14 +215,23 @@ async function twitchStatus(deps: {
   providerStore: PaymentProviderStore;
   masterKey: Buffer;
   dashboardOrigin: string;
+  installations: InstallationStore;
 }): Promise<{ linked: boolean; channelName: string | null; login: string | null; phase: string; redirectUri: string }> {
   const bundle = await readOAuthBundle(deps.providerStore, deps.masterKey, "twitch");
   const linked = bundle !== null;
+  let pluginEnabled = false;
+  if (linked) {
+    try {
+      pluginEnabled = (await deps.installations.enabledIds()).has(TWITCH_ALERTS_PLUGIN_ID);
+    } catch {
+      pluginEnabled = true;
+    }
+  }
   return {
     linked,
     channelName: bundle?.channelName || null,
     login: bundle?.login || null,
-    phase: linked ? readTwitchAlertsPhase() : "unlinked",
+    phase: presentTwitchLinkPhase({ linked, pluginEnabled, runtime: readTwitchAlertsPhase() }),
     redirectUri: oauthRedirectUri(deps.dashboardOrigin, "twitch"),
   };
 }

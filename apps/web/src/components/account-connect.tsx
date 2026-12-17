@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { buttonClass, Field, Note, TextInput } from "@/components/fields";
 import { ApiError, api } from "@/lib/api";
+import { oauthPhaseLabel, TWITCH_STATUS_POLL_MS, twitchStatusShouldPoll } from "@/lib/oauth-status";
 
 type Provider = "youtube" | "twitch";
 
@@ -11,15 +12,6 @@ interface ConnectStatus {
   redirectUri: string;
   login?: string | null;
 }
-
-const PHASE_LABEL: Record<string, string> = {
-  unlinked: "未連結",
-  waiting: "等待直播",
-  reading: "讀取中",
-  quota: "用量已達上限",
-  error: "錯誤",
-  connected: "已連結",
-};
 
 export function AccountConnect({ provider, showRedirect = true }: { provider: Provider; showRedirect?: boolean }) {
   const [status, setStatus] = useState<ConnectStatus | null>(null);
@@ -41,6 +33,28 @@ export function AccountConnect({ provider, showRedirect = true }: { provider: Pr
     });
     return () => controller.abort();
   }, [provider]);
+
+  useEffect(() => {
+    if (!twitchStatusShouldPoll(provider, status?.phase, 0)) return;
+    let completed = 0;
+    let stopped = false;
+    const timer = window.setInterval(() => {
+      if (!twitchStatusShouldPoll(provider, "connecting", completed)) {
+        window.clearInterval(timer);
+        return;
+      }
+      completed += 1;
+      void api<ConnectStatus>("/api/oauth/twitch/status")
+        .then((body) => {
+          if (!stopped) setStatus(body);
+        })
+        .catch(() => undefined);
+    }, TWITCH_STATUS_POLL_MS);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
+  }, [provider, status?.phase]);
 
   async function copy() {
     if (status === null) return;
@@ -77,7 +91,7 @@ export function AccountConnect({ provider, showRedirect = true }: { provider: Pr
     }
   }
 
-  const phase = status === null ? "" : (PHASE_LABEL[status.phase] ?? "錯誤");
+  const phase = status === null ? "" : oauthPhaseLabel(status.phase);
 
   return (
     <div className="s4n-stack">

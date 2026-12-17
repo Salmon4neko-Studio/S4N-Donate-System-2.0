@@ -5,7 +5,7 @@ description: 主金鑰、加密設定、營運者工作階段、疊層權杖與�
 
 ## 主金鑰與加密儲存
 
-伺服器環境只放一把 `S4N_MASTER_KEY`。它必須是標準 Base64，解出來剛好 32 位元組。金鑰在寫入時以 AES-256-GCM 密封。外掛欄位的附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。綠界、歐付寶與 Stripe 改存在廠商層，附加驗證資料是 `s4n.provider-setting:<providerId>:<fieldKey>`（`ecpay`、`opay` 或 `stripe`）。同一段密封內容不能挪到別的欄位。
+伺服器環境只放一把 `S4N_MASTER_KEY`。它必須是標準 Base64，解出來剛好 32 位元組。金鑰在寫入時以 AES-256-GCM 密封。外掛欄位的附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。綠界、歐付寶、Stripe 與 Twitch 應用程式金鑰改存在廠商層，附加驗證資料是 `s4n.provider-setting:<providerId>:<fieldKey>`（`ecpay`、`opay`、`stripe` 或 `twitch`）。YouTube 與 Twitch 的 OAuth 權杖綁 `oauth.youtube` 與 `oauth.twitch`，欄位名是 `bundle`。同一段密封內容不能挪到別的欄位。
 
 儀表板只回「已設定」或「未設定」。那個回應不會帶明文，也不會帶加密欄位本身。解密只發生在核心記憶體裡，用來簽名或驗證。
 
@@ -40,7 +40,7 @@ description: 主金鑰、加密設定、營運者工作階段、疊層權杖與�
 
 ## 權限
 
-第一階段只有核心允許清單上的官方外掛能使用 `payments.provider`、`secrets`、`network`。清單是明確的 id，不是看到 `official.` 前綴就放行。`events.emit` 也不能發送 `s4n.donation.created`、`succeeded`、`failed` 或 `s4n.donation.test`。
+第一階段只有核心允許清單上的官方外掛能使用 `payments.provider`、`secrets`、`network`。清單是明確的 id，不是看到 `official.` 前綴就放行。`events.emit` 也不能發送 `s4n.donation.created`、`succeeded`、`failed`、`s4n.donation.test` 或 `s4n.plugin.changed`。
 
 社群外掛的預設是 `events.subscribe`、`overlay.slot`、`dashboard.settings`。
 
@@ -50,7 +50,7 @@ description: 主金鑰、加密設定、營運者工作階段、疊層權杖與�
 
 每份外掛還有 SHA-256，對的是 `s4n-plugin.json` 的正規化內容。摘要和檔案不一致就不會安裝或更新。
 
-金流外掛只允許官方索引裡點名的方式：綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼，含 `official.opay-barcode`。簽過名的 `official.json` 已包含這 13 個官方外掛。社群外掛要能記下安裝，權限必須全在疊層與儀表板那一組，而且這個版本仍不執行它的程式。
+金流外掛只允許官方索引裡點名的方式：綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼，含 `official.opay-barcode`。簽過名的 `official.json` 已包含全部 15 個官方外掛，其中有 `official.youtube-chat` 與 `official.twitch-alerts`。社群外掛要能記下安裝，權限必須全在疊層與儀表板那一組，而且這個版本仍不執行它的程式。
 
 安裝、更新、移除與權限變更會寫進 `s4n.plugin.changed`。內容只有 id、版本與權限名稱。設定值與加密欄位不會進事件紀錄，這類事件也不會送到 OBS。細節見 [外掛市集](/guides/marketplace/)。
 
@@ -76,7 +76,7 @@ OBS 不帶登入 Cookie。疊層網址帶一組每個營運者一枚的權杖。
 
 疊層必須用跟儀表板不同的主機名。OBS 網址帶著權杖，實況與截圖常常會拍到它。另一個來源使疊層頁讀不到儀表板的登入 Cookie，疊層與外掛的程式也到不了儀表板。要填的只有這個主機名。儀表板的「疊層」頁用它組出完整網址，不是再填一次。
 
-贊助提醒與聊天疊層共用這一組權杖，也共用這一條網址。網址上不再用 `plugin` 選擇畫面。舊網址若還帶著 `plugin`，會打開同一張畫布。Twitch 的 Client ID 與 Client Secret 若有填，跟綠界金鑰一樣密封在 `EncryptedPluginSetting`，附加驗證資料仍是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。儀表板只看得到「已設定」或「未設定」。解密只發生在 API 程序裡，用來向 Twitch 換應用程式權杖並抓徽章；那個應用程式權杖不會寫進 OBS 網址、事件、設定 API，或疊層的 `/api/overlay/scene` 回應。
+贊助提醒、聊天疊層、目標、跑馬燈與 Twitch 訂閱提醒共用這一組權杖，也共用這一條網址。網址上不再用 `plugin` 選擇畫面。舊網址若還帶著 `plugin`，會打開同一張畫布。Twitch 的 Client ID 與 Client Secret 若有填，存在廠商層 `twitch`，附加驗證資料是 `s4n.provider-setting:twitch:<fieldKey>`。舊版若曾寫在 `official.twitch-chat` 的 `EncryptedPluginSetting`，啟動時會解密後抄到廠商層，舊列留著。儀表板只看得到「已設定」或「未設定」。解密只發生在 API 程序裡，用來向 Twitch 換應用程式權杖並抓徽章；那個應用程式權杖不會寫進 OBS 網址、事件、設定 API，或疊層的 `/api/overlay/scene` 回應。YouTube 的用戶端 ID 與密鑰仍是 `official.youtube-chat` 的加密欄位，附加驗證資料是 `s4n.plugin-setting:official.youtube-chat:<fieldKey>`。兩邊的 OAuth 權杖密封在廠商欄位 `bundle`，附加驗證資料是 `s4n.provider-setting:oauth.youtube:bundle` 與 `s4n.provider-setting:oauth.twitch:bundle`，不會送到瀏覽器。
 
 `/api/overlay/scene` 只認網址上的權杖，不看登入 Cookie。它回傳畫布尺寸，以及已啟用且宣告了版位的外掛名稱與比例，沒有外掛設定，也沒有加密欄位。
 

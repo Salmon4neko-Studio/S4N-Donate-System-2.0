@@ -3,7 +3,7 @@ title: S4N DONATE SYSTEM 2.0
 description: 模組化贊助平台。綠界、歐付寶與 Stripe 可以開單。
 ---
 
-這份文件描述 **S4N DONATE SYSTEM 2.0**：營運者登入、外掛管理、疊層事件，以及綠界、歐付寶與 Stripe。官方目錄一共 16 個。
+這份文件描述 **S4N DONATE SYSTEM 2.0**：營運者登入、外掛管理、疊層事件，以及綠界、歐付寶與 Stripe。簽過名的官方索引一共 15 個，含 YouTube 聊天與 Twitch 訂閱提醒。Stripe 已由核心載入，重新簽名後才寫進索引。
 
 :::note
 English. These docs are written in Traditional Chinese. A short English summary is at the bottom of the repository README.

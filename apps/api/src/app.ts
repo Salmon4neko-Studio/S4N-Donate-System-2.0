@@ -90,6 +90,8 @@ export interface AppDeps {
   trustProxy?: boolean;
   /** Fired after a plugin is enabled or its settings are saved. */
   onPluginsChanged?: (pluginId?: string) => void;
+  /** Fired after a YouTube or Twitch account is linked or disconnected. */
+  onOAuthChanged?: (provider: "youtube" | "twitch") => void;
   alertSounds?: AlertSoundStore;
   /** Test double for Google and Twitch token calls. Production uses global fetch. */
   oauthFetch?: typeof fetch;
@@ -392,6 +394,7 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
     masterKey: deps.masterKey,
     states: deps.oauthStates ?? createOAuthStateStore(),
     ...(deps.oauthFetch !== undefined ? { fetchImpl: deps.oauthFetch } : {}),
+    ...(deps.onOAuthChanged !== undefined ? { onOAuthChanged: deps.onOAuthChanged } : {}),
     caller,
   });
 
