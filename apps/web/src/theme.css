@@ -477,6 +477,31 @@ p .ts-text.is-link,
   color: var(--ts-gray-400);
 }
 
+.s4n-side-project a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.s4n-side-project a:hover,
+.s4n-side-project a:focus-visible {
+  color: var(--s4n-color-link-hover);
+}
+
+.s4n-side-project a:focus-visible {
+  outline: 2px solid var(--s4n-color-orange-ink);
+  outline-offset: 2px;
+}
+
+.has-dark .s4n-side-project a:focus-visible {
+  outline-color: var(--s4n-color-orange);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .s4n-side-project a {
+    transition: color var(--s4n-duration) var(--s4n-ease);
+  }
+}
+
 .s4n-main {
   min-width: 0;
   padding: 2rem 0 4.5rem;

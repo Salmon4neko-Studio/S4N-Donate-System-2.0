@@ -222,7 +222,7 @@ export function OverlayLinkPage() {
         <li className="item">Twitch 的頻道名稱在側欄的聊天設定。Client ID 與 Client Secret 在進階設定，和訂閱提醒共用，只顯示已設定或未設定。不填也能用匿名 justinfan 讀取。</li>
         <li className="item">OBS 新增一個瀏覽器來源，貼上這一條網址。寬高跟畫布相同，例如 1920×1080，並勾選透明背景。不要加上 preview。</li>
         <li className="item">在畫布上把贊助提醒和聊天拖到想要的位置，按儲存位置。位置是比例，之後改畫布尺寸會跟著縮放。</li>
-        <li className="item">在下方送出測試贊助或測試聊天。測試贊助不寫進帳本；要混進聊天時，先在聊天疊層打開「把贊助混進聊天」。</li>
+        <li className="item">在下方送出測試贊助、測試聊天或 Twitch 通知。測試贊助與 Twitch 通知不寫進帳本；要混進聊天時，先在聊天疊層打開「把贊助混進聊天」。Twitch 通知要先啟用「Twitch 訂閱提醒」，才會出現在畫布上。</li>
       </ol>
     </div>
   );

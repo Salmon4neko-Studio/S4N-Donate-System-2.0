@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { AccountConnect } from "@/components/account-connect";
 import { AlertSettingsPreview } from "@/components/alert-settings-preview";
+import { TwitchAlertSettingsPreview } from "@/components/twitch-alert-settings-preview";
 import { AlertSoundSettings } from "@/components/alert-sound-settings";
 import { TwitchAlertTests } from "@/components/twitch-alert-tests";
 import { TwitchAppCredentials } from "@/components/twitch-app-credentials";
@@ -29,7 +30,7 @@ export function PluginSettingsPage() {
   const twitchAlerts = plugin?.id === "official.twitch-alerts";
   const goals = plugin?.id === "official.goals";
   const ticker = plugin?.id === "official.ticker";
-  const wide = alerts || goals || ticker;
+  const wide = alerts || twitchAlerts || goals || ticker;
   const secrets = plugin?.settingsFields.some((field) => field.secret) === true;
 
   if (plugin?.paymentProvider) return <Navigate to={PAYMENT_SETTINGS_PATH} replace />;
@@ -106,6 +107,7 @@ export function PluginSettingsPage() {
               </div>
             </div>
             {alerts ? <AlertSettingsPreview drafts={drafts} /> : null}
+            {twitchAlerts ? <TwitchAlertSettingsPreview drafts={drafts} /> : null}
             {goals ? <GoalSettingsPreview drafts={drafts} /> : null}
             {ticker ? <TickerSettingsPreview drafts={drafts} /> : null}
           </div>
