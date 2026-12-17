@@ -170,6 +170,10 @@ async function main(): Promise<void> {
       if (pluginId === "official.goals") refreshGoal();
       guides.touchAll();
     },
+    onOAuthChanged: () => {
+      void chatHost.sync();
+      void twitchAlerts.sync();
+    },
     pingDatabase: async () => {
       try {
         await prisma.$queryRaw`SELECT 1`;

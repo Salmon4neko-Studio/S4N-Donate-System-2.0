@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { clampOverlayRect } from "s4n-donate-system-2.0-plugin-sdk";
 import { buttonClass, choiceClass, Field, Note, TextArea, TextInput } from "@/components/fields";
+import { TwitchAlertTests } from "@/components/twitch-alert-tests";
 import { type OverlaySlotState } from "@/lib/api";
 import {
   CANVAS_PRESETS,
@@ -101,6 +102,7 @@ export function OverlayPreviewPanel({
   const src = pageUrl === null ? null : overlayPreviewSrc(pageUrl);
   const alertsOnCanvas = slots.some((slot) => slot.pluginId === "official.alerts");
   const chatOnCanvas = slots.some((slot) => slot.pluginId === "official.chat-overlay");
+  const twitchOnCanvas = slots.some((slot) => slot.pluginId === "official.twitch-alerts");
 
   function applyCanvas(nextWidth: number, nextHeight: number) {
     setWidthText(String(nextWidth));
@@ -459,6 +461,8 @@ export function OverlayPreviewPanel({
             {chatState.status === "error" ? <Note tone="danger">{chatState.message}</Note> : null}
           </div>
         </form>
+
+        <TwitchAlertTests placement="overlay" onCanvas={twitchOnCanvas} />
       </div>
     </section>
   );

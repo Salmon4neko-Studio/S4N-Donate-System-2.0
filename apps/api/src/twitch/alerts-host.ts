@@ -105,6 +105,7 @@ export function createTwitchAlertsHost(deps: {
         return;
       }
       if (session !== null) return;
+      writeTwitchAlertsPhase("connecting");
       session = createEventSubSession({
         settings: () => appearance,
         onAlerts: (alerts) => {

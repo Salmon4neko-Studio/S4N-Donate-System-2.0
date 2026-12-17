@@ -87,7 +87,12 @@ function ShellFrame() {
           </button>
           <footer className="s4n-side-copy s4n-side-project">
             <p>S4N Donate System 2.0 © Salmon4neko Studio</p>
-            <p>Powered by SAKE CORP.</p>
+            <p>
+              Powered by{" "}
+              <a href="https://sake-corp.com/" target="_blank" rel="noreferrer">
+                SAKE CORP.
+              </a>
+            </p>
           </footer>
         </div>
       </header>

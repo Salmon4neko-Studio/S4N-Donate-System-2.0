@@ -221,6 +221,9 @@ importers:
       s4n-donate-system-2.0-plugin-ticker:
         specifier: workspace:*
         version: link:../../plugins/ticker
+      s4n-donate-system-2.0-plugin-twitch-alerts:
+        specifier: workspace:*
+        version: link:../../plugins/twitch-alerts
       tocas:
         specifier: 5.7.0
         version: 5.7.0
