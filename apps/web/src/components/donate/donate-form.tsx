@@ -94,7 +94,7 @@ export function DonateForm({
                 aria-pressed={method.id === pluginId}
                 onClick={() => onPlugin(method.id)}
               >
-                {providerLabel[method.id] ?? method.name}
+                {method.name || providerLabel[method.id] || "付款"}
               </button>
             ))}
           </div>

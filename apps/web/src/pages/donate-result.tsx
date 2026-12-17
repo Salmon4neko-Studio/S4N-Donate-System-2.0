@@ -14,7 +14,7 @@ interface DonationStatus {
 export function DonateResultPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const order = params.get("order") ?? "";
+  const order = params.get("tradeNo") ?? params.get("order") ?? "";
   const [state, setState] = useState<DonateResultState>(order === "" ? "missing" : "loading");
   const [amountMinor, setAmountMinor] = useState<number | undefined>();
 

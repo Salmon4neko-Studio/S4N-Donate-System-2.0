@@ -124,10 +124,11 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 | `official.opay-atm` | 歐付寶 ATM 虛擬帳號 |
 | `official.opay-cvs` | 歐付寶超商代碼 |
 | `official.opay-barcode` | 歐付寶超商條碼 |
+| `official.stripe-checkout` | Stripe Checkout（線上付款） |
 
-歐付寶超商條碼已由核心載入，也在簽過名的 `official.json` 裡。商店代號、HashKey、HashIV 與環境在儀表板「金流設定」，綠界一份、歐付寶一份。上面的金流 8 個，加上贊助提醒、目標、跑馬燈、聊天疊層與 Twitch 聊天，目前簽過名的官方索引一共 13 個。YouTube 聊天與 Twitch 訂閱提醒已由核心載入，索引重新簽名後才會寫進 `official.json`。
+商店代號、HashKey、HashIV 與環境在儀表板「金流設定」，綠界一份、歐付寶一份。Stripe 的 Secret Key 與 Webhook Signing Secret 也在同一頁。每種付款方式可以自訂贊助頁上的顯示名稱。`official.stripe-checkout` 已由核心載入並列在 `listings.json`；`official.json` 要在本機執行 `sign-registry.ts` 後才會包含這份清單。
 
-付款通知與瀏覽器導回走 `/api/payments/:pluginId/callback` 與 `/return`。外掛以常數時間比對檢查碼並核對商店代號與付款方式；核心只在金額等於伺服器訂單、且廠商交易編號一致時入帳。取號（ATM／超商）只把訂單改為待繳費，不入帳、不送提醒。
+綠界與歐付寶的付款通知與瀏覽器導回走 `/api/payments/:pluginId/callback` 與 `/return`。外掛以常數時間比對檢查碼並核對商店代號與付款方式；核心只在金額等於伺服器訂單、且廠商交易編號一致時入帳。取號（ATM／超商）只把訂單改為待繳費，不入帳、不送提醒。Stripe 由 `POST /api/payments/stripe/webhook` 驗過 `checkout.session.completed` 後，同樣寫入帳本並送出 `s4n.donation.succeeded`。
 
 ### 疊層與連接器
 

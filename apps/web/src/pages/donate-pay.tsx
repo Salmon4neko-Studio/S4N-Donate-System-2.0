@@ -26,7 +26,7 @@ type View =
 
 export function DonatePayPage() {
   const [params] = useSearchParams();
-  const order = params.get("order") ?? "";
+  const order = params.get("tradeNo") ?? params.get("order") ?? "";
   const [view, setView] = useState<View>(/^[a-f0-9]{20}$/.test(order) ? { kind: "loading" } : { kind: "missing" });
 
   useEffect(() => {

@@ -5,7 +5,7 @@ description: 主金鑰、加密設定、營運者工作階段、疊層權杖與�
 
 ## 主金鑰與加密儲存
 
-伺服器環境只放一把 `S4N_MASTER_KEY`。它必須是標準 Base64，解出來剛好 32 位元組。金鑰在寫入時以 AES-256-GCM 密封。外掛欄位的附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。綠界與歐付寶改存在廠商層，附加驗證資料是 `s4n.provider-setting:<providerId>:<fieldKey>`（`ecpay` 或 `opay`）。同一段密封內容不能挪到別的欄位。
+伺服器環境只放一把 `S4N_MASTER_KEY`。它必須是標準 Base64，解出來剛好 32 位元組。金鑰在寫入時以 AES-256-GCM 密封。外掛欄位的附加驗證資料是 `s4n.plugin-setting:<pluginId>:<fieldKey>`。綠界、歐付寶與 Stripe 改存在廠商層，附加驗證資料是 `s4n.provider-setting:<providerId>:<fieldKey>`（`ecpay`、`opay` 或 `stripe`）。同一段密封內容不能挪到別的欄位。
 
 儀表板只回「已設定」或「未設定」。那個回應不會帶明文，也不會帶加密欄位本身。解密只發生在核心記憶體裡，用來簽名或驗證。
 
@@ -13,7 +13,7 @@ description: 主金鑰、加密設定、營運者工作階段、疊層權杖與�
 
 ## 付款回呼
 
-路由是 `POST /api/payments/:pluginId/callback`。瀏覽器導回是另一條 `POST /api/payments/:pluginId/return`，驗證通過後改導向贊助結果頁，不把金流的原始參數留給前端。
+路由是 `POST /api/payments/:pluginId/callback`。瀏覽器導回是另一條 `POST /api/payments/:pluginId/return`，驗證通過後改導向贊助結果頁，不把金流的原始參數留給前端。Stripe 另走 `POST /api/payments/stripe/webhook`：先讀原始本文，再用 Webhook Signing Secret 做 HMAC-SHA256，常數時間比對 `Stripe-Signature`，時間戳超過 5 分鐘就拒絕。只有 `payment_status` 為 `paid`、幣別為 `twd`、而且 `amount_total` 等於訂單金額乘以 100 時才入帳。
 
 1. 核心找出已註冊的付款外掛。社群外掛或不在清單裡的 id 不會進到記帳。
 2. 核心解密該廠商的金鑰，連同環境設定交給外掛。金鑰不會出現在回應裡。

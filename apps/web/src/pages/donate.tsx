@@ -15,7 +15,7 @@ import {
   type DonateLook,
   type SocialLink,
 } from "@/lib/donate-page";
-import { saveCheckout } from "@/lib/payment";
+import { isStripeCheckout, saveCheckout } from "@/lib/payment";
 
 interface DonatePagePayload {
   title: string;
@@ -95,6 +95,10 @@ export function DonatePage() {
           message,
         }),
       });
+      if (isStripeCheckout(body.checkout.action)) {
+        window.location.assign(body.checkout.action);
+        return;
+      }
       saveCheckout({
         donationId: body.donationId,
         amountMinor: body.amountMinor,

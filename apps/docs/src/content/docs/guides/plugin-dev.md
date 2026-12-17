@@ -21,7 +21,7 @@ description: 來源、顯示與付款外掛的差別、本機怎麼測、以及�
 
 ## 付款只給官方允許清單
 
-`payments.provider`、`secrets`、`network` 只給 `apps/api/src/plugins/official.ts` 裡點名的 id。名字以 `official.` 開頭不夠。付款實作只允許 `PAYMENT_PLUGIN_IDS`：綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼。一種方式一份外掛。官方目錄一共 13 個 id。
+`payments.provider`、`secrets`、`network` 只給 `apps/api/src/plugins/official.ts` 裡點名的 id。名字以 `official.` 開頭不夠。付款實作只允許 `PAYMENT_PLUGIN_IDS`：綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼，以及 Stripe Checkout（`official.stripe-checkout`）。一種方式一份外掛。官方目錄一共 16 個 id。
 
 社群外掛的預設權限是 `events.subscribe`、`overlay.slot`、`dashboard.settings`。可以再加 `events.emit`，仍然不能發送核心保留的贊助事件。
 

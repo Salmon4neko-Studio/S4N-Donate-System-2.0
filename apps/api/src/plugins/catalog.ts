@@ -9,6 +9,7 @@ import { createProvider as createOpay, manifest as opay } from "s4n-donate-syste
 import { createProvider as createOpayAtm, manifest as opayAtm } from "s4n-donate-system-2.0-plugin-opay-atm";
 import { createProvider as createOpayCvs, manifest as opayCvs } from "s4n-donate-system-2.0-plugin-opay-cvs";
 import { createProvider as createOpayBarcode, manifest as opayBarcode } from "s4n-donate-system-2.0-plugin-opay-barcode";
+import { createProvider as createStripe, manifest as stripe } from "s4n-donate-system-2.0-plugin-stripe-checkout";
 import { manifest as ticker } from "s4n-donate-system-2.0-plugin-ticker";
 import { createTwitchChatSource, manifest as twitchChat } from "s4n-donate-system-2.0-plugin-twitch-chat";
 import { createYouTubeChatSource, manifest as youtubeChat } from "s4n-donate-system-2.0-plugin-youtube-chat";
@@ -41,6 +42,7 @@ export function createOfficialCatalog(): LoadedPlugin[] {
     { manifest: opayAtm, createProvider: createOpayAtm },
     { manifest: opayCvs, createProvider: createOpayCvs },
     { manifest: opayBarcode, createProvider: createOpayBarcode },
+    { manifest: stripe, createProvider: createStripe },
     { manifest: alerts },
     { manifest: chatOverlay },
     { manifest: twitchChat, createChatSource: createTwitchChatSource },

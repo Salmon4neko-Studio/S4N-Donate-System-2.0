@@ -44,6 +44,7 @@ export default defineConfig({
             { label: "外掛市集", slug: "guides/marketplace" },
             { label: "事件紀錄", slug: "guides/events" },
             { label: "綠界與歐付寶", slug: "guides/payments" },
+            { label: "Stripe", slug: "guides/stripe" },
             { label: "YouTube 直播聊天", slug: "guides/youtube-chat" },
             { label: "Twitch 訂閱與小奇點", slug: "guides/twitch-alerts" },
             { label: "Docker Compose", slug: "guides/compose" },

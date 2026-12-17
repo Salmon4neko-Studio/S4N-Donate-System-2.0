@@ -87,6 +87,13 @@ export async function settlePaymentNotification(options: {
       http: json(501, { error: "not_implemented", pluginId: options.pluginId }),
     };
   }
+  if (verification.ok && verification.outcome === "ignored") {
+    return {
+      orderId: null,
+      recordedPaid: false,
+      http: json(200, { received: true }),
+    };
+  }
   if (secretsFailed) return reject(null, 503, { error: "secrets_unavailable" }, provider);
   if (!verification.ok) {
     return reject(null, 400, { error: "verification_failed", reason: verification.reason }, provider);

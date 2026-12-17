@@ -23,6 +23,15 @@ export interface CreatePaymentInput {
   paymentInfoUrl: string;
   /** Browser POST after the number is issued (ClientRedirectURL). Not a payment. */
   clientRedirectUrl: string;
+  /**
+   * Stripe Checkout return URL. ECPay and O'Pay ignore this.
+   * Includes the merchant trade number so the result page can poll the ledger.
+   */
+  successUrl?: string;
+  /** Stripe Checkout cancel URL. ECPay and O'Pay ignore this. */
+  cancelUrl?: string;
+  /** Stripe line item name. ECPay and O'Pay ignore this. */
+  itemName?: string;
 }
 
 export interface CheckoutForm {
@@ -52,6 +61,11 @@ export type CallbackVerification =
       /** Amount inside the signed provider payload. */
       readonly amountMinor: number;
       readonly outcome: "paid" | "failed" | "simulated";
+    }
+  | {
+      readonly ok: true;
+      /** Signed event this provider does not settle. The core answers 200 and leaves the ledger. */
+      readonly outcome: "ignored";
     }
   | {
       readonly ok: false;

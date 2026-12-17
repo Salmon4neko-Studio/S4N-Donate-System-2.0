@@ -79,7 +79,7 @@ export interface PluginSummary {
   /** Platform chat connector. Its settings live on the chat-overlay page. */
   chatSource: boolean;
   /** Set for payment methods. Credentials live on the provider page. */
-  paymentProvider: "ecpay" | "opay" | null;
+  paymentProvider: "ecpay" | "opay" | "stripe" | null;
   category: string | null;
   author: string | null;
   latestVersion: string;
@@ -141,15 +141,19 @@ export interface PaymentProviderMethod {
   id: string;
   name: string;
   label: string;
+  defaultName: string;
+  displayName: string;
   enabled: boolean;
   installed: boolean;
 }
 
 export interface PaymentProviderState {
-  id: "ecpay" | "opay";
+  id: "ecpay" | "opay" | "stripe";
   name: string;
   environment: "stage" | "production" | null;
-  credentials: { merchantId: boolean; hashKey: boolean; hashIv: boolean };
+  requiresEnvironment: boolean;
+  credentials: Record<string, boolean>;
+  webhookUrl: string | null;
   methods: PaymentProviderMethod[];
 }
 
