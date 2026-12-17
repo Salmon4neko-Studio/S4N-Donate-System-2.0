@@ -18,6 +18,6 @@ description: 用 EventSub 在疊層顯示訂閱、續訂、贈訂與小奇點。
 3. 分類可以選 Application Integration。這個應用程式的 Client ID 與 Client Secret 存一次，在 Twitch 廠商層。聊天來源的徽章與這份訂閱提醒讀的是同一組。舊版若把這兩欄存在聊天外掛裡，啟動時會解密舊的附加驗證資料、改用廠商層的附加驗證資料再加密。舊列會留著。兩邊的欄位改的是同一筆。畫面只顯示已設定或未設定。
 4. 按「連結 Twitch 帳號」。授權範圍是 `channel:read:subscriptions` 與 `bits:read`。伺服器保存重新整理權杖，存取權杖過期時自己換新，並大約每小時向 Twitch 驗證一次。「中斷連結」會撤銷並刪掉權杖。
 
-權杖用 `S4N_MASTER_KEY` 做 AES-256-GCM，不會送到瀏覽器，也不會出現在 OBS 網址。
+權杖用 `S4N_MASTER_KEY` 做 AES-256-GCM，附加驗證資料是 `s4n.provider-setting:oauth.twitch:bundle`，不會送到瀏覽器，也不會出現在 OBS 網址。Client ID 與 Client Secret 的附加驗證資料是 `s4n.provider-setting:twitch:<fieldKey>`。
 
 沒有 Client ID 時，聊天仍可用匿名的 `justinfan` 讀取。訂閱與小奇點一定要連結帳號，因為 EventSub 需要使用者權杖。

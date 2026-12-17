@@ -31,7 +31,7 @@ v1 把聊天拆成兩種外掛：
 | 顯示 | `official.chat-overlay` | `overlay` | 訂閱那些事件並畫在 OBS |
 | 提醒 | `official.twitch-alerts` | `overlay`、`connector` | EventSub 的訂閱與小奇點，不寫帳 |
 
-來源實作 `s4n-donate-system-2.0-plugin-sdk` 的 `ChatSource`：`start`、`stop`、`applySettings`，並透過 `ChatSourceHost` 發送 `s4n.chat.message`、`s4n.chat.delete`、`s4n.chat.clear`。顯示外掛不匯入任何來源。下一個版本的 YouTube 來源只要實作同一個 `ChatSource` 並註冊進官方目錄，聊天疊層不用改。
+來源實作 `s4n-donate-system-2.0-plugin-sdk` 的 `ChatSource`：`start`、`stop`、`applySettings`，並透過 `ChatSourceHost` 發送 `s4n.chat.message`、`s4n.chat.delete`、`s4n.chat.clear`。顯示外掛不匯入任何來源。`official.youtube-chat` 已經實作同一個 `ChatSource` 並註冊進官方目錄，聊天疊層不用改。
 
 Twitch 聊天需要 `events.emit` 與 `network`。頻道名稱是一般設定。Client ID 與 Client Secret 改存在 Twitch 廠商層，畫面只顯示已設定或未設定。YouTube 聊天的用戶端 ID 與密鑰仍是這個外掛的加密欄位。顯示外掛只要 `events.subscribe`、`overlay.slot`、`dashboard.settings`，自己不連外網。
 
@@ -63,6 +63,7 @@ Twitch 聊天需要 `events.emit` 與 `network`。頻道名稱是一般設定。
 - `s4n.donation.succeeded`
 - `s4n.donation.failed`
 - `s4n.donation.test`（工作台的測試贊助，不寫入帳本）
+- `s4n.plugin.changed`（市集操作。外掛不能發送，也不會送到 OBS）
 
 其餘事件：
 
@@ -70,6 +71,7 @@ Twitch 聊天需要 `events.emit` 與 `network`。頻道名稱是一般設定。
 - `s4n.chat.delete`
 - `s4n.chat.clear`
 - `s4n.goal.updated`
+- `s4n.twitch.alert`（訂閱、續訂、贈訂、小奇點。不是贊助，不寫帳）
 - `s4n.tts.request`（舊事件。沒有外掛會朗讀，疊層也不接收）
 - `s4n.media.now_playing`
 
@@ -79,6 +81,6 @@ Twitch 聊天需要 `events.emit` 與 `network`。頻道名稱是一般設定。
 
 ## 進階設定
 
-在 `settingsSchema.properties` 的欄位上設 `x-s4n-secret: true`。核心加密後存進 `EncryptedPluginSetting`。儀表板把這些欄位放在設定頁的「進階設定」，只看得到欄位名稱與是否已設定。沒有這個旗標的欄位是一般設定，出現在同一頁的上方。金流金鑰改存在廠商層。`s4n-donate-system-2.0-plugin-sdk` 的 `secretFieldKeys` 與 `publicFieldKeys` 依這個旗標分開，沒有第二個旗標。
+在 `settingsSchema.properties` 的欄位上設 `x-s4n-secret: true`。核心加密後存進 `EncryptedPluginSetting`。儀表板把這些欄位放在設定頁的「進階設定」，只看得到欄位名稱與是否已設定。沒有這個旗標的欄位是一般設定，出現在同一頁的上方。金流金鑰與 Twitch 應用程式金鑰改存在廠商層。YouTube 的用戶端 ID 與密鑰仍是外掛欄位。`s4n-donate-system-2.0-plugin-sdk` 的 `secretFieldKeys` 與 `publicFieldKeys` 依這個旗標分開，沒有第二個旗標。
 
 範例見 [範例外掛](/reference/example/)，完整檔案在 `plugins/ecpay/s4n-plugin.json` 與 `plugins/opay/s4n-plugin.json`。

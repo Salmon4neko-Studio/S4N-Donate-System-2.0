@@ -137,7 +137,7 @@ S4N_PUBLIC_BASE_URL=https://donate.example
 
 歐付寶超商代碼的 `StoreExpireDate` 在大於 100 時以分鐘計，所以同樣送 `10080`。ATM 的 `ExpireDate` 是天數 `3`。取號與付款的 `RtnCode` 規則與綠界相同。
 
-歐付寶超商條碼已註冊，也在簽過名的 `official.json` 裡，市集會列出它。程式在 `plugins/opay-barcode`，金流設定可以啟用。綠界超商條碼同樣可用。官方外掛一共 13 個。
+歐付寶超商條碼已註冊，也在簽過名的 `official.json` 裡，市集會列出它。程式在 `plugins/opay-barcode`，金流設定可以啟用。綠界超商條碼同樣可用。官方外掛一共 15 個，含 YouTube 聊天與 Twitch 訂閱提醒。
 
 ## 檢查碼
 

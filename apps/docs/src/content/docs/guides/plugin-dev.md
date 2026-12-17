@@ -11,17 +11,17 @@ description: 來源、顯示與付款外掛的差別、本機怎麼測、以及�
 
 | 角色 | `kind` | 做什麼 | 這個版本的例子 |
 | --- | --- | --- | --- |
-| 來源 | `connector` | 連到平台，送出已經正規化的事件 | `official.twitch-chat` |
-| 顯示 | `overlay` | 訂閱事件，畫在 OBS | `official.alerts`、`official.chat-overlay`、`official.goals`、`official.ticker` |
+| 來源 | `connector` | 連到平台，送出已經正規化的事件 | `official.twitch-chat`、`official.youtube-chat` |
+| 顯示 | `overlay` | 訂閱事件，畫在 OBS | `official.alerts`、`official.chat-overlay`、`official.goals`、`official.ticker`、`official.twitch-alerts` |
 | 付款 | `payment` | 組結帳表單、驗證 CheckMacValue、取號通知 | `official.ecpay`、`official.ecpay-atm`、`official.ecpay-cvs`、`official.ecpay-barcode`、`official.opay`、`official.opay-atm`、`official.opay-cvs`、`official.opay-barcode` |
 
-顯示外掛不匯入來源。Twitch 聊天與之後的 YouTube 都送同一份 `s4n.chat.message`，聊天疊層不用改。
+顯示外掛不匯入來源。Twitch 與 YouTube 聊天都送同一份 `s4n.chat.message`，聊天疊層不用改。`official.twitch-alerts` 同時是 `overlay` 與 `connector`，送出的是 `s4n.twitch.alert`，不是贊助。
 
 `kind` 還可以是 `dashboard` 或 `processor`。`processor` 這個版本沒有執行期。一份清單可以同時是 `overlay` 與 `dashboard`，範例外掛就是這樣。
 
 ## 付款只給官方允許清單
 
-`payments.provider`、`secrets`、`network` 只給 `apps/api/src/plugins/official.ts` 裡點名的 id。名字以 `official.` 開頭不夠。付款實作只允許 `PAYMENT_PLUGIN_IDS`：綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼。一種方式一份外掛。官方目錄一共 13 個 id。
+`payments.provider`、`secrets`、`network` 只給 `apps/api/src/plugins/official.ts` 裡點名的 id。名字以 `official.` 開頭不夠。付款實作只允許 `PAYMENT_PLUGIN_IDS`：綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼。一種方式一份外掛。官方目錄一共 15 個 id，含 `official.youtube-chat` 與 `official.twitch-alerts`。
 
 社群外掛的預設權限是 `events.subscribe`、`overlay.slot`、`dashboard.settings`。可以再加 `events.emit`，仍然不能發送核心保留的贊助事件。
 
@@ -49,7 +49,7 @@ pnpm --filter s4n-donate-system-2.0-plugin-example-thanks typecheck
 ## 安全規則
 
 - 外掛碰不到帳本。入帳只發生在核心，而且金額來自核心建立的訂單。
-- `events.emit` 不能發送 `s4n.donation.created`、`succeeded`、`failed` 或 `s4n.donation.test`。測試贊助由工作台發出。
+- `events.emit` 不能發送 `s4n.donation.created`、`succeeded`、`failed`、`s4n.donation.test` 或 `s4n.plugin.changed`。測試贊助由工作台發出。市集紀錄由核心寫入。
 - 加密欄位用 `S4N_MASTER_KEY` 做 AES-256-GCM。外掛頁的徽章只顯示「已設定」或「未設定」。留空表示不改已存的值。API 不回明文，也不回加密欄位。一般設定在各外掛的 `/plugins/:id/settings`。
 - 事件的 JSON 不得含金鑰形狀的欄位。核心在寫入事件紀錄前會拒絕。
 - 贊助人名稱、留言、聊天文字是 `UntrustedText`。畫面要用文字節點，不要當成 HTML。

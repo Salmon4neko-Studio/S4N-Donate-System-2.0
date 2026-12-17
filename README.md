@@ -45,8 +45,8 @@ flowchart TB
 
   subgraph plugins["外掛"]
     pay["金流：綠界、歐付寶<br/>（僅官方、一種方式一個外掛）"]
-    ov["疊層：提醒、目標、跑馬燈、聊天顯示"]
-    chat["連接器：Twitch 聊天來源"]
+    ov["疊層：提醒、目標、跑馬燈、聊天顯示、Twitch 訂閱提醒"]
+    chat["連接器：Twitch 與 YouTube 聊天"]
   end
 
   pg[("PostgreSQL 16")]
@@ -125,7 +125,7 @@ deploy/              正式環境的 Caddy 進入點與備份腳本
 | `official.opay-cvs` | 歐付寶超商代碼 |
 | `official.opay-barcode` | 歐付寶超商條碼 |
 
-歐付寶超商條碼已由核心載入，也在簽過名的 `official.json` 裡。商店代號、HashKey、HashIV 與環境在儀表板「金流設定」，綠界一份、歐付寶一份。上面的金流 8 個，加上贊助提醒、目標、跑馬燈、聊天疊層與 Twitch 聊天，目前簽過名的官方索引一共 13 個。YouTube 聊天與 Twitch 訂閱提醒已由核心載入，索引重新簽名後才會寫進 `official.json`。
+歐付寶超商條碼已由核心載入，也在簽過名的 `official.json` 裡。商店代號、HashKey、HashIV 與環境在儀表板「金流設定」，綠界一份、歐付寶一份。上面的金流 8 個，加上贊助提醒、目標、跑馬燈、聊天疊層、Twitch 聊天、YouTube 聊天與 Twitch 訂閱提醒，簽過名的官方索引一共 15 個。
 
 付款通知與瀏覽器導回走 `/api/payments/:pluginId/callback` 與 `/return`。外掛以常數時間比對檢查碼並核對商店代號與付款方式；核心只在金額等於伺服器訂單、且廠商交易編號一致時入帳。取號（ATM／超商）只把訂單改為待繳費，不入帳、不送提醒。
 
