@@ -368,6 +368,39 @@
         ]
       },
       {
+        "id": "official.stripe-checkout",
+        "name": "Stripe 線上付款",
+        "version": "0.1.0",
+        "api": "0.1",
+        "category": "payment",
+        "author": "S4N",
+        "official": true,
+        "description": "官方 Stripe Checkout。Secret Key 與 Webhook Signing Secret 會加密儲存，畫面只顯示已設定或未設定。",
+        "icon": "credit-card",
+        "permissions": [
+          "payments.provider",
+          "secrets",
+          "network"
+        ],
+        "kind": [
+          "payment"
+        ],
+        "changelog": "0.1.0 Stripe Checkout。新台幣以分為單位送出，驗過 checkout.session.completed 才入帳。",
+        "compatibility": {
+          "core": "0.1",
+          "pluginSpec": "0.1"
+        },
+        "sha256": "c2071bb54991b29444d8764e92dfb814414fdac55b2e591ce45e3b16742141ae",
+        "featured": true,
+        "screenshots": [
+          {
+            "alt": "贊助頁上的 Stripe 結帳",
+            "caption": "線上付款",
+            "frame": "checkout"
+          }
+        ]
+      },
+      {
         "id": "official.ticker",
         "name": "跑馬燈",
         "version": "0.1.0",
@@ -505,5 +538,5 @@
       }
     ]
   },
-  "signature": "mBgya8hR7TSXBM6/wGURY67+g5q78hki93xzLYxljBmCLQtmyp2fcHJl3AtVk+hG7fQ77nGBf7R5kGX7BnShAg=="
+  "signature": "Tv0T3snJnskaj/kzHWyabwaWF2QI9JPdlMVqiw0HDOYjDdsxBshPo7wG90PFXywMq3foimq6bf5uroFqcHM4AQ=="
 }
