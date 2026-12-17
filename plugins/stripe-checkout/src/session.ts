@@ -56,8 +56,22 @@ export function buildCheckoutSessionBody(input: {
 export function isStripeCheckoutUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.hostname === "checkout.stripe.com";
+    if (url.protocol !== "https:") return false;
+    if (url.username !== "" || url.password !== "") return false;
+    if (!isCheckoutHostname(url.hostname)) return false;
+    if (url.hostname === "checkout.stripe.com") return true;
+    return url.pathname.startsWith("/c/pay/");
   } catch {
     return false;
   }
+}
+
+/** Public DNS name: non-empty, at least one dot, and not an IPv4 or IPv6 literal. */
+function isCheckoutHostname(hostname: string): boolean {
+  if (hostname === "" || !hostname.includes(".")) return false;
+  if (hostname.startsWith("[") || hostname.includes(":")) return false;
+  const labels = hostname.split(".");
+  if (labels.length !== 4) return true;
+  const ipv4 = labels.every((label) => /^\d{1,3}$/.test(label) && Number(label) <= 255);
+  return !ipv4;
 }

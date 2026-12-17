@@ -15,13 +15,13 @@ description: 來源、顯示與付款外掛的差別、本機怎麼測、以及�
 | 顯示 | `overlay` | 訂閱事件，畫在 OBS | `official.alerts`、`official.chat-overlay`、`official.goals`、`official.ticker`、`official.twitch-alerts` |
 | 付款 | `payment` | 組結帳表單、驗證 CheckMacValue、取號通知 | `official.ecpay`、`official.ecpay-atm`、`official.ecpay-cvs`、`official.ecpay-barcode`、`official.opay`、`official.opay-atm`、`official.opay-cvs`、`official.opay-barcode` |
 
-顯示外掛不匯入來源。Twitch 與 YouTube 聊天都送同一份 `s4n.chat.message`，聊天疊層不用改。`official.twitch-alerts` 同時是 `overlay` 與 `connector`，送出的是 `s4n.twitch.alert`，不是贊助。
+顯示外掛不匯入來源。Twitch 與 YouTube 聊天都送同一份 `s4n.chat.message`，聊天疊層不用改。`official.twitch-alerts` 同時是 `overlay` 與 `connector`，送出的是 `s4n.twitch.alert`，不是贊助。`official.stripe-checkout` 也是 `payment`，不組 CheckMacValue 表單，改由伺服器建立 Checkout Session。
 
 `kind` 還可以是 `dashboard` 或 `processor`。`processor` 這個版本沒有執行期。一份清單可以同時是 `overlay` 與 `dashboard`，範例外掛就是這樣。
 
 ## 付款只給官方允許清單
 
-`payments.provider`、`secrets`、`network` 只給 `apps/api/src/plugins/official.ts` 裡點名的 id。名字以 `official.` 開頭不夠。付款實作只允許 `PAYMENT_PLUGIN_IDS`：綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼，以及 Stripe Checkout（`official.stripe-checkout`）。一種方式一份外掛。簽過名的官方索引一共 15 個 id，含 `official.youtube-chat` 與 `official.twitch-alerts`。目錄裡還有尚未重簽的 `official.stripe-checkout`。
+`payments.provider`、`secrets`、`network` 只給 `apps/api/src/plugins/official.ts` 裡點名的 id。名字以 `official.` 開頭不夠。付款實作只允許 `PAYMENT_PLUGIN_IDS`：綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼，以及 Stripe Checkout（`official.stripe-checkout`）。一種方式一份外掛。簽過名的官方索引一共 16 個 id，含 `official.youtube-chat`、`official.twitch-alerts` 與 `official.stripe-checkout`。
 
 社群外掛的預設權限是 `events.subscribe`、`overlay.slot`、`dashboard.settings`。可以再加 `events.emit`，仍然不能發送核心保留的贊助事件。
 
@@ -61,7 +61,7 @@ pnpm --filter s4n-donate-system-2.0-plugin-example-thanks typecheck
 官方市集不執行任意下載的程式。一份官方外掛要出現在市集，必須同時滿足：
 
 1. `s4n-plugin.json` 與程式放在這個版本裡，id 在 `OFFICIAL_PLUGIN_IDS`。
-2. 金流還要在 `PAYMENT_PLUGIN_IDS`。目前是綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼，含 `official.opay-barcode`。
+2. 金流還要在 `PAYMENT_PLUGIN_IDS`。目前是綠界與歐付寶的信用卡、ATM、超商代碼與超商條碼，以及 Stripe Checkout（`official.stripe-checkout`）。
 3. 索引 `apps/api/registry/official.json` 的簽章通過釘選的公鑰，而且該外掛的 `sha256` 等於清單的正規化 JSON。
 
 `apps/api/registry/listings.json` 只放分類、作者、是否精選、圖示、更新紀錄與示意畫面。名稱、版本、權限與摘要由簽名腳本從 `s4n-plugin.json` 讀入，避免兩份清單各寫各的。

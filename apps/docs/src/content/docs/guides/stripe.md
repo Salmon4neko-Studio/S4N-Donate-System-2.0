@@ -3,9 +3,15 @@ title: Stripe
 description: 用 Stripe Checkout 收新台幣贊助。Secret Key 與 Webhook 存在金流設定，畫面只顯示已設定或未設定。
 ---
 
-Stripe 是另一家官方付款方式，外掛 id 是 `official.stripe-checkout`。跟綠界、歐付寶一樣，觀眾先在贊助頁建立訂單，核心再向 Stripe 建立 Checkout Session，瀏覽器前往 Stripe 結帳。入帳只靠 Webhook，不靠觀眾回到謝謝頁。
+Stripe 是另一家官方付款方式，外掛 id 是 `official.stripe-checkout`，已在簽過名的官方索引裡。跟綠界、歐付寶一樣，觀眾先在贊助頁建立訂單。不同的是，結帳由伺服器建立：核心用 Secret Key 呼叫 Checkout Sessions，瀏覽器再前往 Stripe 回傳的結帳網址。不需要 Publishable Key，Secret Key 也不會進瀏覽器。入帳只靠 Webhook，不靠觀眾回到謝謝頁。
 
 設定在「金流設定」（`/plugins/payments`）的 Stripe 區塊。不需要額外的環境變數。
+
+## 自訂網域
+
+在 Stripe 後台啟用 Custom Domains 之後，Checkout Session 的 `url` 可能是 `https://<自訂網域>/c/pay/cs_...`，不一定是 `checkout.stripe.com`。核心兩者都接受：預設主機，或任何符合條件的 HTTPS 自訂網域，而且路徑要以 `/c/pay/` 開頭。贊助頁會直接前往這個網址，不會改成表單 POST。S4N 不用另外填網域。
+
+`http://`、網址裡帶帳號密碼、`localhost`、沒有點的主機名，以及 IPv4／IPv6 位址，都會被拒絕。這種訂單會標成失敗，不會把觀眾帶去那個網址。
 
 ## 要填的欄位
 
@@ -36,10 +42,10 @@ Stripe 是另一家官方付款方式，外掛 id 是 `official.stripe-checkout`
 
 ## 新台幣
 
-Stripe 把 `twd` 當成兩位小數的幣別。帳本裡的金額是整數新台幣，送到 Checkout 時 `unit_amount` 是金額乘以 100。例如 NT$100 會送 `10000`。Webhook 也用同一個規則核對 `amount_total`。
+Stripe 把 `twd` 當成兩位小數的幣別。帳本的 `amountMinor` 是整數新台幣，不是分。送到 Checkout 時 `unit_amount` 用 Stripe 的最小單位，也就是金額乘以 100。例如 NT$100 會送 `10000`。Webhook 也用同一個規則核對 `amount_total`。
 
 結帳成功後 Stripe 把觀眾帶回 `{S4N_DASHBOARD_ORIGIN}/donate/result?tradeNo=訂單編號`。取消則回到贊助頁。謝謝頁只查帳本狀態；沒有收到 Webhook 之前，畫面會停在待付款。
 
 ## 自訂顯示名稱
 
-Stripe 跟其他付款方式一樣可以填自訂顯示名稱。留空時贊助頁顯示「Stripe 線上付款」。規則見 [綠界與歐付寶](/guides/payments/) 的「自訂顯示名稱」。
+Stripe 跟其他付款方式一樣，可以在金流設定填自訂顯示名稱。這是選填的純文字，前後空白會拿掉，最多 40 字。留空時贊助頁顯示「Stripe 線上付款」。規則見 [綠界與歐付寶](/guides/payments/) 的「自訂顯示名稱」。
