@@ -23,9 +23,6 @@ const typeLabel: Record<string, string> = {
   "s4n.donation.succeeded": "入帳",
   "s4n.donation.failed": "未成功",
   "s4n.donation.test": "測試",
-  "s4n.chat.message": "聊天",
-  "s4n.chat.delete": "刪除訊息",
-  "s4n.chat.clear": "清空聊天",
   "s4n.goal.updated": "目標",
   "s4n.tts.request": "語音",
   "s4n.media.now_playing": "播放",
@@ -108,7 +105,7 @@ export function EventLog({ refreshKey }: { refreshKey: number }) {
           事件紀錄
         </div>
         <p className="ts-text is-description">
-          這裡是送給疊層的事件，不是帳本。測試贊助會留到保留期限，但不會變成已付款。斷線的 OBS 會用序號把錯過的事件補上，同一則不會再顯示一次。
+          這裡是送給疊層的事件，不是帳本。聊天室訊息只即時送到疊層，不會留在這裡。測試贊助會留到保留期限，但不會變成已付款。斷線的 OBS 會用序號把錯過的事件補上，同一則不會再顯示一次。
         </p>
         {state.status === "loading" ? <p className="ts-text is-description">正在讀取事件紀錄…</p> : null}
         {state.status === "error" ? <Note tone="danger">事件紀錄沒有回應。請確認資料庫已啟動。</Note> : null}
@@ -119,8 +116,7 @@ export function EventLog({ refreshKey }: { refreshKey: number }) {
               <span className="ts-badge is-outlined">
                 {state.eventLog === "postgres" ? "存在資料庫" : "只在這個程序"}
               </span>
-              <span className="ts-badge is-outlined">聊天 {state.retention.chatHours} 小時</span>
-              <span className="ts-badge is-outlined">其他 {state.retention.defaultDays} 天</span>
+              <span className="ts-badge is-outlined">保留 {state.retention.defaultDays} 天</span>
             </div>
             {state.events.length === 0 ? (
               <p className="ts-text is-description">還沒有事件。送出上方的測試贊助後，會出現在這裡。</p>

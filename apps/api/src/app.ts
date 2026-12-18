@@ -36,6 +36,7 @@ import {
   type SecretStore,
 } from "./plugins/settings.js";
 import type { CoreBus } from "./realtime/bus.js";
+import { CHAT_EVENT_TYPES } from "./realtime/retention.js";
 import { toEventLogEntry } from "./realtime/summary.js";
 import { overlayPageUrl } from "./realtime/overlay-url.js";
 import {
@@ -157,7 +158,10 @@ export function createApp(deps: AppDeps): Hono<SessionEnv> {
   app.get("/api/events", session, async (c) => {
     const limit = readLimit(c.req.query("limit"));
     try {
-      const [head, events] = await Promise.all([deps.bus.head(), deps.bus.readRecent(limit)]);
+      const [head, events] = await Promise.all([
+        deps.bus.head(),
+        deps.bus.readRecent(limit, { excludeTypes: CHAT_EVENT_TYPES }),
+      ]);
       return c.json({
         head: head.toString(),
         retention: {

@@ -39,7 +39,7 @@ function ShellFrame() {
           <img className="s4n-seal" src="/logo.png" alt="S4N" />
           <span>
             <span className="ts-header is-big">S4N</span>
-            <span className="ts-text is-description is-small">捐款系統 2.0</span>
+            <span className="ts-text is-description is-small">贊助系統 2.0</span>
           </span>
         </Link>
         <nav className="ts-app-sidebar is-accent" aria-label="主要">

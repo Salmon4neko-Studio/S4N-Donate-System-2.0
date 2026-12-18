@@ -209,6 +209,7 @@ function ProviderForm({
           />
         </Field>
       ))}
+      <div className="ts-divider" role="separator" />
       {active ? (
         <>
           {provider.id === "stripe" ? <h3 className="ts-header">進階設定</h3> : null}

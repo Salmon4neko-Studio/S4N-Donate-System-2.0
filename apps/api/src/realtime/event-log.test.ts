@@ -6,13 +6,14 @@ import { acceptEventId, asUntrustedText, nextCursor, type ChatMessagePayload } f
 import { WebSocket, WebSocketServer } from "ws";
 import { createPrisma } from "../db.js";
 import { createOfficialCatalog } from "../plugins/catalog.js";
-import { createTestApp } from "../test/fixture.js";
+import { createTestApp, setupOperator } from "../test/fixture.js";
 import { createDurableBus, createCoreBus } from "./bus.js";
+import { mountDashboardSocket } from "./dashboard-socket.js";
 import { EventPayloadError, createMemoryEventStore } from "./event-store.js";
 import { mountOverlaySocket } from "./overlay-socket.js";
 import { createPostgresEventStore } from "./postgres-store.js";
 import { collectReplay } from "./replay.js";
-import { purgeExpired } from "./retention.js";
+import { CHAT_EVENT_TYPES, purgeExpired } from "./retention.js";
 
 function chat(messageId: string, text: string): ChatMessagePayload {
   return {
@@ -166,9 +167,19 @@ test("chat retention is shorter than donation retention and sequences are not re
   let clock = new Date("2026-01-01T00:00:00.000Z");
   const store = createMemoryEventStore();
   const bus = createDurableBus(store, { now: () => clock });
-  const oldChat = await bus.publish("s4n.chat.message", chat("old", "舊的"));
+  const oldChat = await store.append({
+    id: "old-chat",
+    type: "s4n.chat.message",
+    payload: chat("old", "舊的"),
+    createdAt: clock,
+  });
   clock = new Date("2026-01-02T12:00:00.000Z");
-  const freshChat = await bus.publish("s4n.chat.message", chat("fresh", "新的"));
+  const freshChat = await store.append({
+    id: "fresh-chat",
+    type: "s4n.chat.message",
+    payload: chat("fresh", "新的"),
+    createdAt: clock,
+  });
   clock = new Date("2026-01-03T00:00:00.000Z");
   const donation = await bus.publish("s4n.donation.test", preview("test_keep"));
   const firstPurge = await purgeExpired(store, { chatMs: 24 * 60 * 60 * 1000, defaultMs: 7 * 86_400_000 }, clock);
@@ -190,6 +201,95 @@ test("chat retention is shorter than donation retention and sequences are not re
   assert.ok(BigInt(after.sequence) > BigInt(donation.sequence));
   await bus.close();
   await store.close();
+});
+
+test("chat is delivered live and is left out of the event log", async () => {
+  const store = createMemoryEventStore();
+  const bus = createDurableBus(store);
+  await store.append({
+    id: "legacy-chat",
+    type: "s4n.chat.message",
+    payload: chat("legacy", "舊列"),
+    createdAt: new Date("2026-01-01T00:00:00.000Z"),
+  });
+  await bus.start();
+  const seen: string[] = [];
+  bus.subscribe((event) => {
+    if (event.type === "s4n.chat.message") seen.push(event.id);
+  });
+  const donation = await bus.publish("s4n.donation.test", preview("test_visible"));
+  const first = await bus.publish("s4n.chat.message", chat("live", "即時"));
+  const second = await bus.publish("s4n.chat.delete", {
+    platform: "twitch",
+    channel: "s4n",
+    messageId: "live",
+  });
+  assert.deepEqual(seen, [first.id]);
+  assert.ok(BigInt(second.sequence) > BigInt(first.sequence));
+  const stored = await bus.readAfter(0n, 20);
+  assert.equal(stored.some((event) => event.id === first.id || event.id === second.id), false);
+  assert.equal(stored.some((event) => event.id === "legacy-chat"), true);
+  const recent = await bus.readRecent(10, { excludeTypes: CHAT_EVENT_TYPES });
+  assert.deepEqual(
+    recent.map((event) => event.id),
+    [donation.id],
+  );
+
+  const fixture = createTestApp({ bus });
+  const sockets = new WebSocketServer({ noServer: true });
+  mountOverlaySocket(fixture.app, {
+    bus,
+    catalog: createOfficialCatalog(),
+    tokenValid: async (token) => token === "overlay-token",
+    pluginEnabled: async (pluginId) => pluginId === "official.chat-overlay",
+    readPublicSettings: async () => ({}),
+  });
+  mountDashboardSocket(fixture.app, {
+    bus,
+    sessionValid: async () => true,
+  });
+  const cookie = await setupOperator(fixture.app);
+  const listed = await fixture.app.request("/api/events?limit=30", { headers: { cookie } });
+  assert.equal(listed.status, 200);
+  const body = (await listed.json()) as { events: { id: string; type: string }[] };
+  assert.equal(body.events.some((event) => event.type.startsWith("s4n.chat.")), false);
+  assert.equal(body.events.some((event) => event.id === donation.id), true);
+  const server = await listen(fixture.app.fetch, sockets);
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  const port = address.port;
+  try {
+    const overlay = await connectedSocket(
+      `ws://127.0.0.1:${port}/ws/overlay?token=overlay-token&plugin=official.chat-overlay`,
+    );
+    await waitForMessage(overlay, (raw) => raw.includes("overlay socket ready"));
+    const dashboard = await connectedSocket(`ws://127.0.0.1:${port}/ws/dashboard`);
+    await waitForMessage(dashboard, (raw) => raw.includes("dashboard socket ready"));
+    const live = await bus.publish("s4n.chat.message", chat("socket", "疊層看得到"));
+    const followed = await bus.publish("s4n.donation.test", preview("test_after_chat"));
+    const overlayEvent = JSON.parse(await waitForMessage(overlay, (raw) => raw.includes(live.id))) as {
+      channel?: string;
+      event?: { type?: string; id?: string };
+    };
+    assert.equal(overlayEvent.channel, "event");
+    assert.equal(overlayEvent.event?.type, "s4n.chat.message");
+    assert.equal(overlayEvent.event?.id, live.id);
+    const dashboardEvent = JSON.parse(await waitForMessage(dashboard, (raw) => raw.includes(followed.id))) as {
+      channel?: string;
+      event?: { type?: string };
+    };
+    assert.equal(dashboardEvent.channel, "event");
+    assert.equal(dashboardEvent.event?.type, "s4n.donation.test");
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    assert.equal(dashboard.messages.some((raw) => raw.includes(live.id)), false);
+    overlay.ws.close();
+    dashboard.ws.close();
+  } finally {
+    await bus.close();
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    sockets.close();
+  }
 });
 
 test("an overlay reconnect replays missed alerts in order and does not repeat them", async () => {
@@ -274,8 +374,14 @@ test("postgres LISTEN delivers across two buses and a restart keeps the row", as
     await busA.start();
     await busB.start();
     const seen: string[] = [];
+    const remoteChats: string[] = [];
+    const localChats: string[] = [];
+    busA.subscribe((event) => {
+      if (event.type === "s4n.chat.message") localChats.push(event.id);
+    });
     busB.subscribe((event) => {
       if (event.type === "s4n.donation.test" && event.payload.donationId === marker) seen.push(event.id);
+      if (event.type === "s4n.chat.message") remoteChats.push(event.id);
     });
     const before = await busA.head();
     const published = await busA.publish("s4n.donation.test", preview(marker));
@@ -283,8 +389,10 @@ test("postgres LISTEN delivers across two buses and a restart keeps the row", as
     await busA.publish("s4n.chat.message", chat(`${marker}-b`, "第二則"));
     await waitFor(() => seen.length === 1);
     assert.deepEqual(seen, [published.id]);
+    assert.equal(localChats.length, 2);
+    assert.deepEqual(remoteChats, []);
     const chats = await busA.readAfter(before, 20);
-    assert.equal(chats.filter((event) => event.type === "s4n.chat.message").length, 2);
+    assert.equal(chats.filter((event) => event.type === "s4n.chat.message").length, 0);
     await busA.close();
     await busB.close();
 

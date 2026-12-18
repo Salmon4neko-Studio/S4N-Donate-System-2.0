@@ -252,7 +252,7 @@ export function DonateSettingsPage() {
                 <Field
                   id="page-site-name"
                   label="網站名稱"
-                  hint={<Hint>選填，最多 60 字。公開贊助頁的瀏覽器分頁標題，以及分享時的網站名稱。留空則用「S4N 捐款系統」。</Hint>}
+                  hint={<Hint>選填，最多 60 字。公開贊助頁的瀏覽器分頁標題，以及分享時的網站名稱。留空則用「S4N贊助系統」。</Hint>}
                 >
                   <TextInput
                     id="page-site-name"
