@@ -15,7 +15,7 @@ description: 在儀表板改公開贊助頁的網站名稱、橫幅、主題色�
 
 ## 網站名稱
 
-「網站名稱」選填，最多 60 字，純文字，不能換行。公開贊助頁是 Vite 單頁應用，`apps/web/index.html` 的 `<title>` 一開始是「S4N 捐款系統」。頁面載入 `/api/donate/options` 之後，瀏覽器把 `document.title` 設成網站名稱，並寫上 `og:site_name` 與 `og:title`。沒有另外的伺服器 HTML 會再寫一次 meta。留空時分頁標題回到「S4N 捐款系統」，也不加這兩個 Open Graph 標籤。頁面上的大標題仍是另一欄「標題」。即時預覽上方會顯示這個分頁標題。
+「網站名稱」選填，最多 60 字，純文字，不能換行。公開贊助頁是 Vite 單頁應用，`apps/web/index.html` 的 `<title>` 一開始是「S4N贊助系統」。頁面載入 `/api/donate/options` 之後，瀏覽器把 `document.title` 設成網站名稱，並寫上 `og:site_name` 與 `og:title`。沒有另外的伺服器 HTML 會再寫一次 meta。留空時分頁標題回到「S4N贊助系統」，也不加這兩個 Open Graph 標籤。頁面上的大標題仍是另一欄「標題」。即時預覽上方會顯示這個分頁標題。
 
 資料庫的 `DonatePage.siteName` 是可空欄位。既有的列是 null，分頁標題維持原來的行為。
 

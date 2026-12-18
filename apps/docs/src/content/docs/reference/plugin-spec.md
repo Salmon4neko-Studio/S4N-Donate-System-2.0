@@ -55,7 +55,7 @@ Twitch 聊天需要 `events.emit` 與 `network`。頻道名稱是一般設定。
 
 外掛只能透過 `s4n-donate-system-2.0-plugin-sdk` 的 `createPluginBus` 訂閱與發送。
 
-這些事件會寫進 PostgreSQL 的事件紀錄。每一則有單調的 `sequence` 與自己的 `id`。送達是至少一次：斷線的客戶端帶著最後的序號重連，伺服器依序補上，客戶端用 `id` 排除重複。外掛的 `emit` 不能假設對方只會收到一次。保留期限、重播上限與升級見 [事件紀錄](/guides/events/)。
+除了 `s4n.chat.*` 以外，這些事件會寫進 PostgreSQL 的事件紀錄。聊天室訊息只在這個 API 程序裡即時送到聊天疊層，不進事件紀錄，斷線也不補送。寫入的事件每一則有單調的 `sequence` 與自己的 `id`。送達是至少一次：斷線的客戶端帶著最後的序號重連，伺服器依序補上，客戶端用 `id` 排除重複。外掛的 `emit` 不能假設對方只會收到一次。保留期限、重播上限與升級見 [事件紀錄](/guides/events/)。
 
 核心保留事件，外掛不能發送：
 
@@ -67,9 +67,9 @@ Twitch 聊天需要 `events.emit` 與 `network`。頻道名稱是一般設定。
 
 其餘事件：
 
-- `s4n.chat.message`
-- `s4n.chat.delete`
-- `s4n.chat.clear`
+- `s4n.chat.message`（不寫入事件紀錄）
+- `s4n.chat.delete`（不寫入事件紀錄）
+- `s4n.chat.clear`（不寫入事件紀錄）
 - `s4n.goal.updated`
 - `s4n.twitch.alert`（訂閱、續訂、贈訂、小奇點。不是贊助，不寫帳）
 - `s4n.tts.request`（舊事件。沒有外掛會朗讀，疊層也不接收）

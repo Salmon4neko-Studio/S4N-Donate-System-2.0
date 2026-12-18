@@ -355,7 +355,7 @@ p .ts-text.is-link,
 .s4n-brand .ts-header {
   display: block;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0;
   line-height: 1;
 }
 

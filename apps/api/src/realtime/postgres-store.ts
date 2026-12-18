@@ -5,6 +5,7 @@ import {
   type EventStore,
   type NewEvent,
   type PurgeOptions,
+  type ReadRecentOptions,
   type StoredEvent,
 } from "./event-store.js";
 
@@ -119,8 +120,10 @@ export function createPostgresEventStore(prisma: PrismaClient, databaseUrl: stri
       });
       return rows.map(fromRow);
     },
-    async readRecent(limit) {
+    async readRecent(limit, options?: ReadRecentOptions) {
+      const exclude = options?.excludeTypes;
       const rows = await prisma.eventLog.findMany({
+        ...(exclude !== undefined && exclude.length > 0 ? { where: { type: { notIn: [...exclude] } } } : {}),
         orderBy: { sequence: "desc" },
         take: limit,
       });

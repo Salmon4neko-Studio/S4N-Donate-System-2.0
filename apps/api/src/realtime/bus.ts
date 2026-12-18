@@ -7,8 +7,10 @@ import {
   EventPayloadError,
   isEventName,
   type EventStore,
+  type ReadRecentOptions,
   type StoredEvent,
 } from "./event-store.js";
+import { isChatEventType } from "./retention.js";
 
 export type DeliveredEvent = AnyS4nEvent & { sequence: string };
 
@@ -16,7 +18,7 @@ export interface CoreBus {
   publish<T extends S4nEventName>(type: T, payload: S4nEventMap[T]): Promise<Extract<DeliveredEvent, { type: T }>>;
   subscribe(handler: (event: DeliveredEvent) => void): () => void;
   readAfter(after: bigint, limit: number): Promise<DeliveredEvent[]>;
-  readRecent(limit: number): Promise<DeliveredEvent[]>;
+  readRecent(limit: number, options?: ReadRecentOptions): Promise<DeliveredEvent[]>;
   head(): Promise<bigint>;
   /**
    * Start LISTEN and the gap poller. In-process subscribers do not receive rows
@@ -58,6 +60,34 @@ export function createDurableBus(store: EventStore, options: DurableBusOptions =
   let poller: ReturnType<typeof setInterval> | null = null;
   let retry: ReturnType<typeof setTimeout> | null = null;
   let closed = false;
+  /**
+   * Chat cursors stay above any durable sequence so a live line is not dropped
+   * when the overlay's cursor already sits on the log head. The counter is
+   * process-local: chat is not written, so another API process does not see it.
+   */
+  let ephemeralSequence = 0n;
+
+  function nextEphemeralSequence(): string {
+    const floor = BigInt(Date.now()) * 1_000n;
+    if (ephemeralSequence < floor) ephemeralSequence = floor;
+    ephemeralSequence += 1n;
+    return ephemeralSequence.toString();
+  }
+
+  function emitNow(event: DeliveredEvent): void {
+    handlerDepth += 1;
+    try {
+      for (const handler of handlers) {
+        try {
+          handler(event);
+        } catch {
+          // One subscriber must not stop delivery to the others.
+        }
+      }
+    } finally {
+      handlerDepth -= 1;
+    }
+  }
 
   function requestDrain(): Promise<void> {
     again = true;
@@ -132,6 +162,18 @@ export function createDurableBus(store: EventStore, options: DurableBusOptions =
       assertEventPayloadSafe(payload);
       const createdAt = now();
       if (Number.isNaN(createdAt.getTime())) throw new EventPayloadError("occurredAt is invalid");
+      if (isChatEventType(type)) {
+        const event = {
+          type,
+          id: randomUUID(),
+          occurredAt: createdAt.toISOString(),
+          payload,
+          sequence: nextEphemeralSequence(),
+        } as Extract<DeliveredEvent, { type: typeof type }>;
+        emitNow(event);
+        if (handlerDepth === 0 && again) await requestDrain();
+        return event;
+      }
       const stored = await store.append({ id: randomUUID(), type, payload, createdAt });
       if (handlerDepth > 0) {
         again = true;
@@ -155,8 +197,8 @@ export function createDurableBus(store: EventStore, options: DurableBusOptions =
         return event === null ? [] : [event];
       });
     },
-    async readRecent(limit) {
-      const rows = await store.readRecent(limit);
+    async readRecent(limit, options) {
+      const rows = await store.readRecent(limit, options);
       return rows.flatMap((row) => {
         const event = toDelivered(row);
         return event === null ? [] : [event];

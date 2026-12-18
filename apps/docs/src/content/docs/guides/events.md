@@ -7,6 +7,8 @@ description: PostgreSQL 裡的事件紀錄、重連補送、保留期限，以�
 
 `s4n.donation.test` 會寫進事件紀錄，讓 OBS 能顯示測試贊助。它不會建立 `Donation` 列，也不會變成已付款。`s4n.twitch.alert` 是訂閱與小奇點提醒，同樣只進事件紀錄與疊層，不進帳本。
 
+`s4n.chat.message`、`s4n.chat.delete` 與 `s4n.chat.clear` 不寫進事件紀錄。Twitch、YouTube 與混入聊天的贊助行，只在這個 API 程序裡即時送到聊天疊層的 WebSocket。工作台的「事件紀錄」不會列出它們，斷線之後也不會從這張表補送聊天。另一個 API 程序看不到這些即時訊息。贊助、目標與其他事件仍寫入這張表，斷線補送維持原樣。
+
 ## 資料表
 
 表名是 `EventLog`。遷移檔是 `20261118140000_event_log`。
@@ -15,12 +17,12 @@ description: PostgreSQL 裡的事件紀錄、重連補送、保留期限，以�
 | --- | --- |
 | `sequence` | `BIGSERIAL`。單調遞增，刪除之後也不會重用。客戶端把它當成「我看到哪裡」 |
 | `eventId` | 事件自己的 id。同一則可能送達超過一次，客戶端用它排除重複 |
-| `type` | 例如 `s4n.donation.succeeded`、`s4n.chat.message` |
+| `type` | 例如 `s4n.donation.succeeded`、`s4n.goal.updated`。聊天室訊息不寫入 |
 | `payload` | JSON。不得含金鑰、權杖、加密欄位或主金鑰 |
 | `createdAt` | 寫入時間。保留期限用這個欄位 |
 | `donationId` | 只有 `s4n.donation.*` 會填。同一筆贊助、同一種事件只留一列。它不是帳本的外鍵 |
 
-聊天與其他事件的 `donationId` 是空的。PostgreSQL 的唯一索引把空值當成彼此不同，所以聊天可以一直追加。
+沒有對應贊助的事件，`donationId` 是空的。PostgreSQL 的唯一索引把空值當成彼此不同。聊天室訊息不再寫入這張表。升級前留下的聊天列仍會被下面的保留期限清掉。
 
 ## 送達
 
@@ -34,7 +36,7 @@ description: PostgreSQL 裡的事件紀錄、重連補送、保留期限，以�
 
 ## 多個 API 程序
 
-寫入成功後，同一個交易會 `NOTIFY s4n_event_log`。通知裡只有序號，因為 `NOTIFY` 的負載上限約 8000 位元組，聊天內容可能更大。每個 API 程序用一條專用連線 `LISTEN`，收到之後再把那一列讀出來。
+寫入成功後，同一個交易會 `NOTIFY s4n_event_log`。通知裡只有序號，因為 `NOTIFY` 的負載上限約 8000 位元組，事件內容可能更大。每個 API 程序用一條專用連線 `LISTEN`，收到之後再把那一列讀出來。聊天室訊息不走這條路。
 
 若通知在重連的空檔漏掉，每個程序每秒會再依序號把缺口讀一次。所以 v1 不需要 Redis 或 NATS。介面在 `apps/api/src/realtime/event-store.ts` 的 `EventStore`。之後若要換成 Redis 或 NATS，實作同一組方法即可，呼叫端不用改。
 
@@ -46,12 +48,12 @@ description: PostgreSQL 裡的事件紀錄、重連補送、保留期限，以�
 
 | 變數 | 預設 | 意思 |
 | --- | --- | --- |
-| `S4N_EVENT_RETENTION_DAYS` | `7` | 聊天以外的事件留幾天 |
-| `S4N_EVENT_CHAT_RETENTION_HOURS` | `24` | `s4n.chat.message`、`delete`、`clear` 留幾小時 |
+| `S4N_EVENT_RETENTION_DAYS` | `7` | 事件留幾天 |
+| `S4N_EVENT_CHAT_RETENTION_HOURS` | `24` | 升級前寫入的 `s4n.chat.message`、`delete`、`clear` 留幾小時。新的聊天不再寫入 |
 | `S4N_EVENT_CLEANUP_INTERVAL_MINUTES` | `15` | 多久清一次 |
 | `S4N_EVENT_REPLAY_LIMIT` | `200` | 一次重連最多補幾則 |
 
-聊天可以比贊助短。兩組都是正整數。工作台的事件紀錄會顯示目前的天數與小時。`s4n.plugin.changed` 不在這兩組裡，清紀錄時會留著。`s4n.twitch.alert` 跟贊助一樣，用天數那一組。
+兩組都是正整數。工作台的事件紀錄會顯示目前的天數。`s4n.plugin.changed` 不在這兩組裡，清紀錄時會留著。`s4n.twitch.alert` 跟贊助一樣，用天數那一組。
 
 付款成功若在帳本寫入之後、事件寫入之前被中斷，API 會回 503，讓綠界或歐付寶再通知一次。同一筆贊助的入帳事件只會有一列，所以重送不會讓疊層再響一次。
 
@@ -70,4 +72,4 @@ description: PostgreSQL 裡的事件紀錄、重連補送、保留期限，以�
 
 ## 工作台
 
-登入後的工作台有「事件紀錄」。它列出序號、時間、類型與一行摘要，並用工作階段連到 `/ws/dashboard`。摘要不含金鑰。測試贊助出現在這裡，帳本頁不會出現。
+登入後的工作台有「事件紀錄」。它列出序號、時間、類型與一行摘要，並用工作階段連到 `/ws/dashboard`。摘要不含金鑰。測試贊助出現在這裡，帳本頁不會出現。聊天室訊息不會出現在這份清單，也不會從 `/ws/dashboard` 送進來。

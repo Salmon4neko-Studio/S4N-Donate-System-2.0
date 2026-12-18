@@ -1,7 +1,16 @@
 import type { EventStore } from "./event-store.js";
 
-/** Chat is noisy. Donations, goals, and the rest use the longer default. */
+/**
+ * Chat rows written by older versions. New `s4n.chat.*` events are not appended.
+ * Donations, goals, and the rest use the longer default.
+ */
 export const CHAT_EVENT_TYPES = ["s4n.chat.message", "s4n.chat.delete", "s4n.chat.clear"] as const;
+
+const chatEventTypes: ReadonlySet<string> = new Set(CHAT_EVENT_TYPES);
+
+export function isChatEventType(type: string): boolean {
+  return chatEventTypes.has(type);
+}
 
 /** Marketplace audit stays after donation and chat retention. */
 export const AUDIT_EVENT_TYPES = ["s4n.plugin.changed"] as const;

@@ -56,6 +56,11 @@ export interface PurgeOptions {
   excludeTypes?: readonly string[];
 }
 
+/** `excludeTypes` drops those rows and still fills `limit` from the rest. */
+export interface ReadRecentOptions {
+  excludeTypes?: readonly string[];
+}
+
 /**
  * Durable log behind the bus. PostgreSQL is the v1 adapter.
  * A later Redis or NATS adapter can implement the same methods and fan-out.
@@ -69,7 +74,7 @@ export interface EventStore {
   /** Strictly after `after`, ascending, at most `limit` rows. */
   readAfter(after: bigint, limit: number): Promise<StoredEvent[]>;
   /** Newest first. */
-  readRecent(limit: number): Promise<StoredEvent[]>;
+  readRecent(limit: number, options?: ReadRecentOptions): Promise<StoredEvent[]>;
   /** `0n` when the log is empty. */
   head(): Promise<bigint>;
   /** Wake when any process appends. The payload of the wake is not the event. */
@@ -144,8 +149,16 @@ export function createMemoryEventStore(): EventStore {
       }
       return found;
     },
-    async readRecent(limit) {
-      return rows.slice(-limit).reverse().map(clone);
+    async readRecent(limit, options) {
+      const exclude = options?.excludeTypes;
+      if (exclude === undefined || exclude.length === 0) return rows.slice(-limit).reverse().map(clone);
+      const found: StoredEvent[] = [];
+      for (let index = rows.length - 1; index >= 0 && found.length < limit; index -= 1) {
+        const row = rows[index];
+        if (row === undefined || exclude.includes(row.type)) continue;
+        found.push(clone(row));
+      }
+      return found;
     },
     async head() {
       return sequence;

@@ -8,5 +8,5 @@ test("donate document title uses the site name and falls back to the built-in ti
   assert.equal(donateDocumentTitle("   "), DEFAULT_DOCUMENT_TITLE);
   assert.equal(donateDocumentTitle("夜雨的頻道"), "夜雨的頻道");
   assert.equal(donateDocumentTitle("  夜雨的頻道  "), "夜雨的頻道");
-  assert.equal(DEFAULT_DOCUMENT_TITLE, "S4N 捐款系統");
+  assert.equal(DEFAULT_DOCUMENT_TITLE, "S4N贊助系統");
 });
